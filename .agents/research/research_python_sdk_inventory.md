@@ -1,0 +1,118 @@
+# Research: Inventory of the existing Python SDK
+
+## Metadata
+
+**Date:** 2026-12-14
+**Domain:** packaging
+**Triggered by:** the `/hex-discuss` entry wave of `.agents/discussions/sdk-family-contract.md`
+**Expires:** 2027-06-14
+
+Recon lane `python-sdk`, read-only. Each finding was re-checked by a second worker; its verdict follows the finding. Evidence paths without a `../` prefix are relative to `../ocx-sdk-python`.
+
+## Direct Answer
+
+ocx-sdk-python (v0.2.0, pyproject.toml:3) is wholly hand-written, zero runtime deps, subprocess wrapper over the ocx CLI. No generated source. The only generated artefact is a vendored JSON schema (tests/fixtures/contract/reports.v1.json) used as a test oracle. Bootstrap is rich (dist manifest + sha256, mirror, CA bundle, hardened cache) but does not model offline/frozen/managed-config/patches/proxy at bootstrap level; those are runtime OcxConfig fields. Retry is exit-code-based (default only 75). Compat is a floor gate (MIN_SUPPORTED) plus tested-window constant; envelope schema_version is parsed but never gated. No shared conformance corpus arrives from the ocx repo; the SDK vendors its own copy of the schema and fixtures. ocx/crates/ocx_python is unrelated to the SDK.
+
+## Key Findings
+
+1. Layout: 13 underscored modules (_client 3741 LOC, _results 3039, _dist 935, _bootstrap 874, _process 844, _env 490, _errors 391, _config 262, _types 299, _envmodel 264, _retry 174, _bootstrap/_dist split) plus one public submodule bootstrap.py; public API is the curated __all__ in __init__.py. py.typed ships.
+   - Evidence: ../ocx-sdk-python/src/ocx_sdk/ (wc -l), __init__.py docstring 'This module is the API'
+   - Verifier: corrected — Only 11 underscored modules exist (_bootstrap,_client,_config,_dist,_env,_envmodel,_errors,_process,_results,_retry,_types), not 13; plus public bootstrap.py (29 LOC) and __init__.py (315). LOC figures (_client 3741, _results 3039, _dist 935, _bootstrap 874, _process 844, _env 490, _errors 391, _types 299, _envmodel 264, _config 262, _retry 174) and py.typed confirmed. '_bootstrap/_dist split' is not a module.
+2. No code generation anywhere in src/. All JSON decode is hand-written in _results.py ('one command, one result struct, one hand-written parser — no serialization framework, unknown keys ignored'), with 89 classes/functions.
+   - Evidence: ../ocx-sdk-python/src/ocx_sdk/_results.py module docstring lines 1-45; .claude/rules/architecture.md 'API conventions'
+   - Verifier: confirmed
+3. The one generated artefact is tests/fixtures/contract/reports.v1.json, produced by `cargo run -p ocx_schema -- reports` in the ocx repo (or fetched from https://ocx.sh/schemas/reports/v1.json), vendored by hand and pinned by date/commit (2026-09-13, ocx main c17b6058). test_wire_contract.py checks every parser against it for phantom/unsafe/lossy presence-rule errors; a nightly canary (test_schema_drift.py, OCX_TEST_VERSIONS=latest) diffs it against the published URL.
+   - Evidence: ../ocx-sdk-python/tests/fixtures/contract/README.md; tests/unit/test_wire_contract.py:1-40; tests/acceptance/test_schema_drift.py:34,65-72
+   - Verifier: confirmed
+4. Bootstrap public API: bootstrap.ensure(version, *, channel, dist, mirror_url, ca_bundle, min_version, cache_dir, env, trust_cache, retry, timeout) -> Path; discover(exe, env) -> Path (internal in _bootstrap, ensure/DistSource re-exported); DistSource.url(...) with manifest_url, sha256, auth, headers; uname_to_triple(); Channel {STABLE, NEXT}; InstallEnv enum of OCX_INSTALL_* vars. Never mutates the machine (no self setup/profile/PATH).
+   - Evidence: ../ocx-sdk-python/src/ocx_sdk/_bootstrap.py:147-243 (ensure), 245-285 (discover); src/ocx_sdk/bootstrap.py; _types.py InstallEnv
+   - Verifier: confirmed
+5. Discovery order: explicit exe= -> OCX_SDK_EXE -> PATH -> $OCX_HOME (or $HOME/.ocx)/symlinks/ocx.sh/ocx/cli/current/content/bin/ocx. Reads only the env snapshot, never ambient HOME. Ocx() construction uses the same chain and pins the resolved path.
+   - Evidence: ../ocx-sdk-python/src/ocx_sdk/_bootstrap.py:245-285; _client.py class Ocx docstring ~line 216
+   - Verifier: confirmed
+6. Bootstrap security model: manifest sha256 is the artifact trust boundary; manifest sha256 required (fail closed) when host is not setup.ocx.sh or mirror_url set, auto-derived from dist/<sha256>.json URL; size caps (manifest 1 MiB, artifact 256 MiB); 5 redirect cap, https-only redirects; credentials bound to (scheme,host,port) via add_unredirected_header; User-Agent ocx-sdk/<version>; never extractall; cache root refused if symlink/foreign-owner/group-other-writable; mkstemp->hash fd->fchmod->os.replace; cache hit re-hashed unless trust_cache. No signature (sigstore/minisign) verification of the binary - sha256 only.
+   - Evidence: ../ocx-sdk-python/src/ocx_sdk/_dist.py:1-80; _bootstrap.py:1-45; .claude/rules/architecture.md 'Bootstrap security (non-negotiable)'
+   - Verifier: unverifiable — Confirmed partially: _dist.py:1-26 and _bootstrap.py:15-30 document manifest-sha256 trust boundary, add_unredirected_header, mkstemp->hash fd->fchmod->os.replace, never extractall, User-Agent comment, default DEFAULT_DIST_URL setup.ocx.sh. Specific numbers (1 MiB/256 MiB caps, 5 redirects, fail-closed rule for non-setup.ocx.sh hosts) were not opened. No signature verification: no sigstore/minisign in bootstrap, consistent.
+7. Env-var grammar honoured by ensure: OCX_INSTALL_VERSION, _DIST_URL, _MIRROR_URL, _CA_BUNDLE, _FORCE; OCX_INSTALL_REPO and _QUIET are accepted in the enum but have no effect (deliberate departures from setup script). Resolution order: explicit arg > OCX_INSTALL_* from env snapshot > default.
+   - Evidence: ../ocx-sdk-python/src/ocx_sdk/_bootstrap.py:35-38,147-190; _types.py InstallEnv
+   - Verifier: confirmed
+8. Runtime session config (OcxConfig, frozen dataclass, 24 fields) is separate from bootstrap and is translated to argv/env by _env.build_spawn_env(), the single choke point for env assembly and secret redaction. Covers home, offline, frozen, config, no_config, managed_config (MANAGED_CONFIG_DISABLED sentinel ''), auth per registry, insecure_registries (None=inherit, ()=fail-closed), sigstore_trusted_root, docker_config, index, jobs, log_level, mirrors (OCX_MIRRORS JSON), no_update_check (default True), no_config_refresh, consent (default False -> OCX_NO_CONSENT=1), records_dir/name, toolchain_dir, forge tokens, retry, timeout. with_config(**Unpack[ConfigOverrides]) derives variants.
+   - Evidence: ../ocx-sdk-python/src/ocx_sdk/_config.py:60-262; _env.py:239-287
+   - Verifier: corrected — OcxConfig has 25 annotated attributes (no ClassVar), not 24; ConfigOverrides also 25. Rest of the claim (frozen dataclass, with_config, MANAGED_CONFIG_DISABLED='' sentinel in _types.py:30) consistent; individual field names not all re-checked.
+9. OCX_PATCHES and OCX_BINARY_PIN are treated as opaque pass-through (never parsed/rewritten); patches have a typed `ocx.patch` command namespace, but there is no 'frozen patches' bootstrap knob. OCX_ENV also opaque.
+   - Evidence: ../ocx-sdk-python/.claude/rules/architecture.md 'Positioning'; src/ocx_sdk/__init__.py exports PatchCommands
+   - Verifier: confirmed
+10. Retry lives in _retry.py: pure _delays() generator (exponential, capped, full jitter) plus duplicated sync/async drivers run_with_retry / run_with_retry_async; caller supplies a classify callable. RetryPolicy (in _types.py): attempts=3, backoff=1.0, multiplier=2.0, max_backoff=30.0, max_retry_after=300.0, jitter=True, retry_on=frozenset({ExitCode.TEMP_FAIL}), sleep seam. Retry-After honoured up to max_retry_after, beyond which it fails with a note.
+   - Evidence: ../ocx-sdk-python/src/ocx_sdk/_retry.py:1-174; _types.py RetryPolicy lines ~255-299
+   - Verifier: confirmed
+11. Retry taxonomy: process path retries only exit codes in policy.retry_on (default 75 TEMP_FAIL; _process._retryable requires OcxProcessError); bootstrap/_dist path ignores retry_on and classifies by transport (connect/read timeout, reset, truncated body, HTTP 429, 5xx retryable; 401/403/404, size cap, checksum mismatch never). Mutating commands (push, publish, announce, description push, sign, attest, copy unless dry_run, login) default retry=None; exec/spawn children never retried. OcxProcessError.retryable is fixed True for 75 and policy-independent.
+   - Evidence: ../ocx-sdk-python/src/ocx_sdk/_process.py:834-842; _retry.py docstring; _client.py retry_for ~line 819; .claude/rules/architecture.md 'Security > Retry'
+   - Verifier: confirmed
+12. Exit-code spec is referenced only by prose: ExitCode IntEnum (0,1,64,65,69,74,75,77,78,79,80,81-86; 'sysexits.h plus ocx's own') in _errors.py, with comment that TEMP_FAIL is the retry signal; the hex memory names upstream source of truth as ocx crates/ocx_lib/src/cli/exit_code.rs. A newer worktree adds exit 88 (cascade). No machine-readable shared spec is consumed.
+   - Evidence: ../ocx-sdk-python/src/ocx_sdk/_errors.py:28-51; .agents/memory/hex.md Pointers; .agents/worktrees/ocx-0-7-0 git log '1d93b91 ... pin exit 88'
+   - Verifier: confirmed
+13. Error hierarchy: OcxError -> {OcxExecutionError -> {OcxProcessError -> 13 per-exit-code subclasses (UsageError 64, DataError 65, UnavailableError 69, IoError 74, TempFailError 75, PermissionDeniedError 77, ConfigError 78, NotFoundError 79, AuthError 80, PolicyBlockedError 81, DirtyRcBlockError 82, TransparencyLogUnavailableError 83, ReferrersUnsupportedError 84, UnsupportedKeyBackendError 85, ForgeCapabilityUnavailableError 86), OcxTimeoutError}, BootstrapError -> {DownloadError, ChecksumMismatchError, DistManifestError, UnsupportedPlatformError}, OcxNotFoundError, VersionCompatError}. Mapping is the data dict _EXIT_CODE_ERRORS; classification never matches stderr text; every __str__ ends with an actionable next step.
+   - Evidence: ../ocx-sdk-python/src/ocx_sdk/_errors.py:60-391 (class list, _EXIT_CODE_ERRORS at ~line 314)
+   - Verifier: corrected — There are 15 per-exit-code subclasses of OcxProcessError (Usage, Data, Unavailable, Io, TempFail, PermissionDenied, Config, NotFound, Auth, PolicyBlocked, DirtyRcBlock, TransparencyLogUnavailable, ReferrersUnsupported, UnsupportedKeyBackend, ForgeCapabilityUnavailable; _errors.py:172-290), not 13 (the claim's own list has 15). Rest of hierarchy and _EXIT_CODE_ERRORS (line ~373, dict[ExitCode,type]) confirmed; exit 1 FAILURE has no subclass (falls back to OcxProcessError).
+14. Error document: ErrorEnvelope {schema_version, command, exit_code, error:{kind, detail?, message, remediation?, context}} is parsed via error_envelope(err) from the failing command's stdout; exit code stays the category, detail slug is the fine-grained branch key. A failed run's stdout is carried verbatim on OcxProcessError.stdout (unredacted, recorded exemption) and partial_report()/tolerated_report() recover a full report from non-zero exits. Two JSON root shapes exist (enveloped under 'data' vs bare) and nothing in the CLI signals which.
+   - Evidence: ../ocx-sdk-python/src/ocx_sdk/_results.py:299-380; .agents/memory/hex.md Memory 'Durable facts'
+   - Verifier: unverifiable — _results.py:299-369 confirms ErrorEnvelope with schema_version, command, exit_code and error fields. Other parts (error_envelope(), partial_report/tolerated_report, 'two JSON root shapes' from hex.md) not fully re-opened.
+15. Command surface: Ocx handle (frozen, thread-safe) with machine-tier methods (version, about, login, logout, clean, invoke, spawn) and namespaces package/config/patch; Project handle from Ocx.project(path) carries --project on every call; one ocx command = one method named after the command; one frozen slotted result dataclass per command with hand-written from_json/from_dict; raw escape hatch invoke/invoke_async and spawn/spawn_async returning stdlib Popen/asyncio Process. No builder pattern; keyword-only options. Sync plus _async twins on execution verbs only (9 async defs in _client.py). Per-call timeout/retry overrides via UNSET sentinel (MaybeTimeout/MaybeRetry).
+   - Evidence: ../ocx-sdk-python/src/ocx_sdk/_client.py:1-20,180-216,250-650; .claude/rules/architecture.md 'API conventions'
+   - Verifier: confirmed
+16. Version compat: constants TESTED_OCX_VERSION=MIN_SUPPORTED='0.6.2' in _types.py; first typed call per handle family probes `ocx version` once (shared _CompatCell memo) and raises VersionCompatError below MIN_SUPPORTED; newer than tested is only a DEBUG log; pre-release tail ignored; bootstrap min_version= floor on ensure(). ErrorEnvelope.schema_version is parsed (docstring: '1 for every 0.6 binary') but I found no gate on it. No feature detection by capability. A 0.7.0 worktree exists for the next adoption.
+   - Evidence: ../ocx-sdk-python/src/ocx_sdk/_types.py:25-31; _client.py:201-226,828-857; docs/guide/concepts/compatibility.md; .agents/worktrees/ocx-0-7-0
+   - Verifier: confirmed
+17. Tests: tiers unit (tests/unit, 100% coverage gate, matrix py3.12-3.14 x Linux/macOS/Windows, gate Linux-only), contract (tests/contract, real pinned binary, OCX_SDK_CONTRACT=1, provisioned via bootstrap.ensure), acceptance (tests/acceptance, compose stack with zot/registry, OCX_SDK_ACCEPTANCE=1), plus Sybil-run doc snippets (docs, README, docstrings) with markers unit/contract/acceptance/no-run. Fixtures: tests/fixtures/cli/** are live captures (provenance only, loaded by no test), tests/fixtures/results/** are test_results.py's spec, slug_fixtures.json, tls/. Nightly verify-deep (cron 16 3) runs acceptance and a non-blocking latest-ocx canary.
+   - Evidence: ../ocx-sdk-python/pyproject.toml [tool.pytest]/[tool.coverage]; taskfile.yml:38-134; .github/workflows/verify-deep.yml; conftest.py; .agents/memory/hex.md
+   - Verifier: unverifiable — Confirmed: pyproject fail_under=100, requires-python>=3.12, verify-deep.yml cron '16 3 * * *'. Tier names, matrix, Sybil, fixture roles not individually re-opened.
+18. No shared conformance corpus from the ocx repo is consumed. The only cross-repo input is the vendored reports.v1.json schema (manual regeneration or download) and slug_fixtures.json (registry-slug canonicalization corpus used in contract/env test as 'slug_corpus'). The 'corpus' in test_env_contract.py is SDK-local.
+   - Evidence: ../ocx-sdk-python/tests/fixtures/contract/README.md; tests/contract/test_env_contract.py:191-202; grep conformance returned nothing
+   - Verifier: confirmed
+19. Stack is the ocx-sh/conventions Copier template (commit v0.3.1-1-g723b544), profile full, languages python+typescript, deep_os ubuntu/macos/windows, site deploy to /integrations/python; taskfile with verify/test/lint/types/format/docs/site/changelog/release:prepare; workflows verify-basic, verify-deep, release (tag-validated, uv build, GitHub Release assets + PyPI Trusted Publishing), deploy-site, issues, claude; ocx.toml pins task, uv, prek, actionlint, lychee, gitleaks, grim, git-cliff, node, pnpm; Astro Starlight docs with starlight-pydocs; git-cliff CHANGELOG; hatchling build; ruff+pyright strict; renovate; gitleaks; zizmor.
+   - Evidence: ../ocx-sdk-python/.copier-answers.yml; ocx.toml; taskfile.yml; .github/workflows/; pyproject.toml; AGENTS.md 'Distribution'/'Docs'
+   - Verifier: confirmed
+20. Agent rules: AGENTS.md (CLAUDE.md just '@AGENTS.md', template-owned) + grimoire.toml installing rule bundles (architecture, quality-core/python/security/tests, subsystem-ci/taskfiles, workflow-*) from ./agent-config/*.md plus remote bundles ghcr.io/ocx-sh/lore/{python,typescript,docs,code-docs}-essentials and ocx-theme; grim output committed into .claude/, .opencode/, .agents/ trees. Language-agnostic SDK values live in .claude/rules/architecture.md (not in agent-config/ as a shared SDK rule): wrapper-not-reimplementation with exactly two bounded carve-outs ([env] merge, registry_slug), carry-don't-parse identifiers, never write ocx-owned files, opaque OCX_ENV/OCX_PATCHES/OCX_BINARY_PIN, zero runtime deps, one-command-one-method, exit code -> exception never stderr, no state caching, secrets env-only/redacted, mutating cmds default no-retry, tested-window compat, contract-first TDD with named-test matrix.
+   - Evidence: ../ocx-sdk-python/AGENTS.md; CLAUDE.md; grimoire.toml; .claude/rules/architecture.md; agent-config/architecture.md
+   - Verifier: unverifiable — AGENTS.md exists with repo-name remark and .claude/rules/architecture.md carries rules (e.g. line 29 opaque env vars). grimoire.toml bundle list and the full carve-out wording not re-opened.
+21. AGENTS.md anticipates sibling SDKs by repo naming only ('so ocx-sdk-rust / ocx-sdk-go can sit beside it'); no cross-SDK governance rule, shared spec, or layering doc exists in the repo. Design doc sdk-design.md (988 lines) lists a possible future PyO3 native backend for typed one-shot commands (parsing deliberately kept in _results.py so a backend swaps transport only) and says 'No backend abstraction until a second backend exists'.
+   - Evidence: ../ocx-sdk-python/AGENTS.md:17-18; .claude/artifacts/sdk-design.md:56-66
+   - Verifier: corrected — AGENTS.md:17-18 says 'so ocx-sdk-rust / ocx-sdk-go can sit beside it' (line break splits it; ocx-sdk-go is on line 18). .claude/artifacts/sdk-design.md is 988 lines and lines 59-66 contain the PyO3 option and 'No backend abstraction until a second backend exists' (not 56-66 exact, minor).
+22. Known weaknesses / rebuild signals: no TODO/FIXME markers in src/tests/docs; no rebuild plan found. Recorded friction: 22+ presence-rule inversions in v0.1 parsers found late; hand-written fixtures certified bugs; --help is not the refusal set; exits 83/84 have no contract test; adversary gate ran as Claude not cross-model; docstring fences only compile-checked; each ocx release (0.6.0, 0.6.1, 0.6.2, now 0.7.0 worktree) forces manual SDK adaptation incl. exit-code and report-shape changes. Compat window is a single version (min == tested). Retry drivers are intentionally duplicated sync/async.
+   - Evidence: ../ocx-sdk-python/.agents/memory/hex.md 'Durable facts'; git log (cb5a6e2, dd58c70, f9e1f19 follow ocx releases); _retry.py docstring
+   - Verifier: confirmed
+23. Last git history (most recent first): theme 0.5.0 (#37), contract-tier bootstrap pin fix (#38), baseline updates to conventions, site deploy fixes, then ocx 0.6.2 adoption (receipt, cascade, announce/claim, ErrorEnvelope, exit 86), 0.6.1 flags, site rebuild on Starlight. Release 0.2.0 on 2026-09-01; CHANGELOG notes ocx 0.6.0 breaking changes. Unpublished to PyPI per AGENTS.md ('Not published yet') though pyproject at 0.2.0.
+   - Evidence: git -C ../ocx-sdk-python log --oneline -40; CHANGELOG.md; AGENTS.md 'Distribution'
+   - Verifier: corrected — Git log top is 48f9af3 theme 0.5.0 (#37), 31354f4 (#38), baseline updates, site deploy fixes; then 0.6.2 adoption. CHANGELOG top is [0.2.0] - 2026-09-01; pyproject version=0.2.0; AGENTS.md:88 'Not published yet'. Claim mostly right; ordering of #37/#38 as stated is correct.
+24. crates/ocx_python in the ocx repo is not the SDK: it is a PEP 751 pylock.toml -> OCX package translator (parse lock, select/repack wheels, compose env package), publish=false, no registry I/O, caller is ocx-mirror; unrelated to ocx-sdk-python.
+   - Evidence: ../ocx/crates/ocx_python/README.md; Cargo.toml
+   - Verifier: confirmed
+
+## Added by the verifier
+
+- A 0.7.0 worktree already contains the next SDK-contract design: report roots are schema_version-gated per root (refused on mismatch), the error document is read as errors/v2.json, error.retryable is read from the envelope (retry decision moves toward the wire), and the floor is raised to 0.7.0 with breaking changes. Main has none of this. Evidence: ../ocx-sdk-python/.agents/worktrees/ocx-0-7-0 git log: ae3c5a1 'feat(results)!: ... refuse a root of another schema_version', 8d2b30f 'feat(errors)!: map the ocx 0.7.0 exit codes, read error.retryable and raise the floor to 0.7.0'; src/ocx_sdk/_results.py lines 18,138,179,240
+- Default bootstrap cache location is per-platform (LOCALAPPDATA / ~/Library/Caches / XDG_CACHE_HOME) under CACHE_DIR_NAME, separate from $OCX_HOME; cache root must be user-owned with 0o700 and is verified via _verify_root. Evidence: ../ocx-sdk-python/src/ocx_sdk/_bootstrap.py:321-345 (_default_cache_dir, _verify_root)
+- Default dist URL is https://setup.ocx.sh/dist.json; the setup-script env grammar (OCX_INSTALL_*) is mirrored deliberately and documented as departing in two places (REPO, QUIET no-ops). Evidence: ../ocx-sdk-python/src/ocx_sdk/_dist.py:61 DEFAULT_DIST_URL; _bootstrap.py module docstring
+- sdk-design.md documents an explicit PyO3 split: typed one-shot commands could use a native ocx_lib backend, while process-hosting verbs (spawn, invoke, stdio inheritance, SIGINT forwarding) stay CLI forever; the exception hierarchy and exit-code map are data so they survive a backend swap. Evidence: ../ocx-sdk-python/.claude/artifacts/sdk-design.md:59-66
+- The wire-contract test pattern (vendored generated schema reports.v1.json checked against every parser, plus a nightly diff against the published URL) is the SDK's only machine-readable contract input; each other fixture was hand-written and certified bugs. This is the reusable shape for a cross-SDK corpus. Evidence: ../ocx-sdk-python/tests/fixtures/contract/README.md ('Why it exists'); .agents/memory/hex.md lines ~100-101
+
+## Looked for and not found
+
+- No generated Python source and no codegen tooling (no datamodel-codegen, pydantic, msgspec, quicktype) found in src/ or pyproject.toml.
+- No shared cross-SDK conformance corpus from the ocx repo (no 'conformance' directory or consumer); only the vendored reports.v1.json schema and SDK-local fixtures.
+- No proxy knob (HTTP_PROXY/HTTPS_PROXY handled implicitly by urllib only; grep for proxy finds only the TLS-intercepting-proxy CA bundle note).
+- No signature/sigstore/minisign verification of the downloaded ocx binary or manifest; only sha256.
+- No bootstrap-level knobs for offline, frozen, managed config, patches or credentials beyond DistSource.auth/headers; those exist only on the runtime OcxConfig.
+- No builder pattern in the command surface; no capability/feature detection; no schema_version gate on the error envelope.
+- No TODO/FIXME markers in src, tests, docs, README or agent artifacts.
+- No .agents/plans, .agents/adrs or .agents/discussions directories; planning artifacts live in .claude/artifacts/ (sdk-design.md, sdk-v01-plan.md, plan-0.2.0-ocx-0.6-adoption.md, research-*.md).
+- No cross-SDK AI governance rule in agent-config/ (only per-repo rules; agent-config/architecture.md mirrors .claude/rules/architecture.md for this repo).
+
+## Leads
+
+- ../ocx-sdk-python/.claude/artifacts/sdk-design.md (988 lines): full rationale, tier table T1/T2/T3 of commands, section 14 mechanism-to-test matrix, PyO3 note.
+- ../ocx-sdk-python/.agents/worktrees/ocx-0-7-0/ : in-flight adoption of ocx 0.7.0 incl. exit 88 and cascade; shows next breaking wire changes.
+- ../ocx-sdk-python/.claude/artifacts/research-ocx-cli-contracts.md and plan-0.2.0-ocx-0.6-adoption.md: record of how wire shapes and exit codes were discovered by hand.
+- Upstream sources named in hex.md: ../ocx/crates/ocx_cli/src/api/data/ (wire shapes), crates/ocx_lib/src/cli/exit_code.rs (exit codes), crates/ocx_schema (reports generator); other lanes should check whether these are machine-readable enough to generate from.
+- ../ocx-sdk-python/tests/fixtures/slug_fixtures.json: the registry_slug canonicalization corpus, a candidate for a shared cross-SDK corpus.
+- Not read in full: _client.py command method bodies, _envmodel.py, _env.py redaction, docs/guide/*, site/ and .claude/rules/python-quality/*; grep only.

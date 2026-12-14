@@ -1,0 +1,492 @@
+agent = []
+
+[metadata]
+lock_version = 1
+declaration_hash_version = 1
+declaration_hash = "sha256:c5379a7b8e0d974382a45b8cc4d531b50b31f973656415d22b3b43e9b476933f"
+generated_by = "grim 0.17.2"
+generated_at = "2026-12-14T23:46:15Z"
+
+[[skill]]
+name = "bazel-adopt"
+pinned = "ghcr.io/ocx-sh/lore/bazel-adopt:latest@sha256:73f16eff8f4a57542fd9ecddb5210801c21a5dcc57ca7bbc594d5ad97059b112"
+bundle = "ghcr.io/ocx-sh/lore/bazel-essentials"
+bundle_tag = "latest"
+
+[[skill]]
+name = "bazel-diagnose"
+pinned = "ghcr.io/ocx-sh/lore/bazel-diagnose:latest@sha256:b21469cb32481105c15610a3c76eda4e1b15b23b2107088f492f06940e12e2a6"
+bundle = "ghcr.io/ocx-sh/lore/bazel-essentials"
+bundle_tag = "latest"
+
+[[skill]]
+name = "bazel-quality-reference"
+pinned = "ghcr.io/ocx-sh/lore/bazel-quality-reference:0@sha256:a81a26ebf40382b4055f2a6f345f1f670303eab95e17d83e8960da52e68949ec"
+
+[[skill]]
+name = "ci-diagnose"
+pinned = "ghcr.io/ocx-sh/lore/ci-diagnose:latest@sha256:e9f9591c5f53d7cd90e7ce759fe27cff3c6cae6b7bea51c4e2c2de02494852a9"
+bundle = "ghcr.io/ocx-sh/lore/ci-essentials"
+bundle_tag = "latest"
+
+[[skill.requires]]
+kind = "skill"
+name = "github-actions-quality-reference"
+id = "./github-actions-quality-reference:0"
+
+[[skill.requires]]
+kind = "skill"
+name = "gitlab-ci-quality-reference"
+id = "./gitlab-ci-quality-reference:0"
+
+[[skill]]
+name = "ci-review"
+pinned = "ghcr.io/ocx-sh/lore/ci-review:latest@sha256:a1fa7f79f9bdb30b4665b4f7d976f8d14bdc93c0dc74e711851c7c02333be713"
+bundle = "ghcr.io/ocx-sh/lore/ci-essentials"
+bundle_tag = "latest"
+
+[[skill.requires]]
+kind = "skill"
+name = "github-actions-quality-reference"
+id = "./github-actions-quality-reference:0"
+
+[[skill.requires]]
+kind = "skill"
+name = "gitlab-ci-quality-reference"
+id = "./gitlab-ci-quality-reference:0"
+
+[[skill]]
+name = "cli-arguments"
+pinned = "ghcr.io/ocx-sh/lore/cli-arguments:latest@sha256:4d23befee0e41c011579f9edaad83cc4269ce75b8c39f6b4f244118841a7bfb4"
+bundle = "ghcr.io/ocx-sh/lore/ux-essentials"
+bundle_tag = "latest"
+
+[[skill.requires]]
+kind = "skill"
+name = "cli-json-reference"
+id = "./cli-json-reference:0"
+
+[[skill]]
+name = "cli-json-reference"
+pinned = "ghcr.io/ocx-sh/lore/cli-json-reference:0@sha256:d81704fce27a696ddc95f2ee974d4ae2a42b7be83927cfb5c695ac891fa441df"
+
+[[skill]]
+name = "cli-json-review"
+pinned = "ghcr.io/ocx-sh/lore/cli-json-review:latest@sha256:dace7d10e8fb9ad5b0477216ba98404dad95e33e457aeca1dc72c6ba21623258"
+bundle = "ghcr.io/ocx-sh/lore/ux-essentials"
+bundle_tag = "latest"
+
+[[skill.requires]]
+kind = "skill"
+name = "cli-json-reference"
+id = "./cli-json-reference:0"
+
+[[skill]]
+name = "code-docs-cleanup"
+pinned = "ghcr.io/ocx-sh/lore/code-docs-cleanup:latest@sha256:3951e99376a27f2a4e542f59164e44211f5ad8f299bf62432e254f1f114ad6ba"
+
+[[skill.bundles]]
+repo = "ghcr.io/ocx-sh/lore/code-docs-essentials"
+tag = "latest"
+
+[[skill.bundles]]
+repo = "ghcr.io/ocx-sh/lore/rust-essentials"
+tag = "latest"
+
+[[skill]]
+name = "code-docs-reference"
+pinned = "ghcr.io/ocx-sh/lore/code-docs-reference:0@sha256:2e8564f0cd61424e2921040f61f40e578fae61cdfac37736d7edcabc436b857a"
+
+[[skill]]
+name = "docs-instrument"
+pinned = "ghcr.io/ocx-sh/lore/docs-instrument:latest@sha256:9ef3f683001dd05f0297b2515bab4231826a1518d62a00f18c47c20a276badcc"
+bundle = "ghcr.io/ocx-sh/lore/docs-essentials"
+bundle_tag = "latest"
+
+[[skill]]
+name = "docs-plan"
+pinned = "ghcr.io/ocx-sh/lore/docs-plan:latest@sha256:311b5da3a083e04e82a06f83a13983e731eee27512e57ca26d3e1da4c5852b0e"
+bundle = "ghcr.io/ocx-sh/lore/docs-essentials"
+bundle_tag = "latest"
+
+[[skill]]
+name = "docs-quality-reference"
+pinned = "ghcr.io/ocx-sh/lore/docs-quality-reference:0@sha256:a7cf6bd0a284f9c0ee7d36b5a8ba56251cca0f5822b68cce1f47fb9a281658a6"
+
+[[skill]]
+name = "docs-review"
+pinned = "ghcr.io/ocx-sh/lore/docs-review:latest@sha256:ab38a96db2d2106b657fd0cc91ff3f0ee68fe6e7f737744e92b1e7655a296700"
+bundle = "ghcr.io/ocx-sh/lore/docs-essentials"
+bundle_tag = "latest"
+
+[[skill]]
+name = "github-action-author"
+pinned = "ghcr.io/ocx-sh/lore/github-action-author:latest@sha256:f232abe399797d53a98733b79577bbcf762e3b0b659f1bf90caacf300e40ee6e"
+bundle = "ghcr.io/ocx-sh/lore/ci-essentials"
+bundle_tag = "latest"
+
+[[skill.requires]]
+kind = "skill"
+name = "github-actions-quality-reference"
+id = "./github-actions-quality-reference:0"
+
+[[skill]]
+name = "github-actions-quality-reference"
+pinned = "ghcr.io/ocx-sh/lore/github-actions-quality-reference:0@sha256:0d4852c07e90bea58a06198d85150185c3f052dc2e0feb2c83444b49811176cf"
+
+[[skill]]
+name = "gitlab-ci-quality-reference"
+pinned = "ghcr.io/ocx-sh/lore/gitlab-ci-quality-reference:0@sha256:2214ad014baadb170e23404f743ddb1a9fb1ecf59621d2bc1223b98a9931ffd3"
+
+[[skill]]
+name = "gitlab-component-author"
+pinned = "ghcr.io/ocx-sh/lore/gitlab-component-author:latest@sha256:60c1e6182334a1294ca12faa2f44181baeea8b37bc2885c3c4312cb9890660f6"
+bundle = "ghcr.io/ocx-sh/lore/ci-essentials"
+bundle_tag = "latest"
+
+[[skill.requires]]
+kind = "skill"
+name = "gitlab-ci-quality-reference"
+id = "./gitlab-ci-quality-reference:0"
+
+[[skill]]
+name = "gitlab-function-author"
+pinned = "ghcr.io/ocx-sh/lore/gitlab-function-author:latest@sha256:d88a17121890344a08920d597d0232405fee4c42fa03443b887d83b81714048f"
+bundle = "ghcr.io/ocx-sh/lore/ci-essentials"
+bundle_tag = "latest"
+
+[[skill.requires]]
+kind = "skill"
+name = "gitlab-ci-quality-reference"
+id = "./gitlab-ci-quality-reference:0"
+
+[[skill]]
+name = "json-documents"
+pinned = "ghcr.io/ocx-sh/lore/json-documents:latest@sha256:2c65dc37bafd294b4bfcfee4437b8afb091c703bc2ee72a181bd7be68986aefb"
+bundle = "ghcr.io/ocx-sh/lore/ux-essentials"
+bundle_tag = "latest"
+
+[[skill.requires]]
+kind = "skill"
+name = "cli-json-reference"
+id = "./cli-json-reference:0"
+
+[[skill]]
+name = "rust-cargo-reference"
+pinned = "ghcr.io/ocx-sh/lore/rust-cargo-reference:0@sha256:bfb998874d2c8b10cd6d7e79854ec033b5b9604d757b7ca55058f008e2d5384d"
+
+[[skill]]
+name = "rust-quality-reference"
+pinned = "ghcr.io/ocx-sh/lore/rust-quality-reference:0@sha256:67286b402c21cc73568359e23e004270bb7a572a3ed6b6a3e66682e129a4bd7f"
+
+[[skill]]
+name = "ux-agent-interfaces"
+pinned = "ghcr.io/ocx-sh/lore/ux-agent-interfaces:latest@sha256:50678b0eab044aef1da52de87d257625f1cf51cc0fb5eb6d79834947198b773c"
+bundle = "ghcr.io/ocx-sh/lore/ux-essentials"
+bundle_tag = "latest"
+
+[[skill.requires]]
+kind = "skill"
+name = "ux-quality-reference"
+id = "./ux-quality-reference:0"
+
+[[skill]]
+name = "ux-cli"
+pinned = "ghcr.io/ocx-sh/lore/ux-cli:latest@sha256:9875dcb7638c4c3fc3c98f3af1cf36db46948ef9ad70f9ce3a9d49b0a215296e"
+bundle = "ghcr.io/ocx-sh/lore/ux-essentials"
+bundle_tag = "latest"
+
+[[skill.requires]]
+kind = "skill"
+name = "ux-quality-reference"
+id = "./ux-quality-reference:0"
+
+[[skill]]
+name = "ux-quality-reference"
+pinned = "ghcr.io/ocx-sh/lore/ux-quality-reference:0@sha256:cff4945f2eeb906aa06d17928bba677c888a5a5058162732deef0f5b77d53899"
+
+[[skill]]
+name = "ux-review"
+pinned = "ghcr.io/ocx-sh/lore/ux-review:latest@sha256:a9176d6af66a148b4d71918e4aa001f59335207db3633f6b0b738e51a652544b"
+bundle = "ghcr.io/ocx-sh/lore/ux-essentials"
+bundle_tag = "latest"
+
+[[skill.requires]]
+kind = "skill"
+name = "ux-agent-interfaces"
+id = "./ux-agent-interfaces:0"
+
+[[skill.requires]]
+kind = "skill"
+name = "ux-cli"
+id = "./ux-cli:0"
+
+[[skill.requires]]
+kind = "skill"
+name = "ux-quality-reference"
+id = "./ux-quality-reference:0"
+
+[[rule]]
+name = "bazel-quality"
+pinned = "ghcr.io/ocx-sh/lore/bazel-quality:latest@sha256:b4867790b38ef2e9a4ac61f1b281788f3f93755a4854e799077c750c35f91f1b"
+bundle = "ghcr.io/ocx-sh/lore/bazel-essentials"
+bundle_tag = "latest"
+
+[[rule.requires]]
+kind = "skill"
+name = "bazel-quality-reference"
+id = "./bazel-quality-reference:0"
+
+[[rule]]
+name = "code-docs"
+pinned = "ghcr.io/ocx-sh/lore/code-docs:latest@sha256:8ff5b00d106dfc077892d78a43beeb4c82438aedd4af4f2834368083c1454f13"
+
+[[rule.bundles]]
+repo = "ghcr.io/ocx-sh/lore/code-docs-essentials"
+tag = "latest"
+
+[[rule.bundles]]
+repo = "ghcr.io/ocx-sh/lore/rust-essentials"
+tag = "latest"
+
+[[rule.requires]]
+kind = "skill"
+name = "code-docs-reference"
+id = "./code-docs-reference:0"
+
+[[rule]]
+name = "docs-quality"
+pinned = "ghcr.io/ocx-sh/lore/docs-quality:latest@sha256:607b47b4f22092611fdc3eddd3f56f4f03bfef9b96ed1727d333db8185b41bfe"
+bundle = "ghcr.io/ocx-sh/lore/docs-essentials"
+bundle_tag = "latest"
+
+[[rule.requires]]
+kind = "skill"
+name = "docs-quality-reference"
+id = "./docs-quality-reference:0"
+
+[[rule]]
+name = "github-actions-quality"
+pinned = "ghcr.io/ocx-sh/lore/github-actions-quality:latest@sha256:4235bf6f0a52bd332292352dc4b897e4fe5b3e84b7176c8e8632fdb4ca1abc3f"
+bundle = "ghcr.io/ocx-sh/lore/ci-essentials"
+bundle_tag = "latest"
+
+[[rule.requires]]
+kind = "skill"
+name = "github-actions-quality-reference"
+id = "./github-actions-quality-reference:0"
+
+[[rule]]
+name = "gitlab-ci-quality"
+pinned = "ghcr.io/ocx-sh/lore/gitlab-ci-quality:latest@sha256:5cc48b77b2a84097fffc1d1f6b8042176d879210f4f7517dced83016e05e4ade"
+bundle = "ghcr.io/ocx-sh/lore/ci-essentials"
+bundle_tag = "latest"
+
+[[rule.requires]]
+kind = "skill"
+name = "gitlab-ci-quality-reference"
+id = "./gitlab-ci-quality-reference:0"
+
+[[rule]]
+name = "rust-cargo"
+pinned = "ghcr.io/ocx-sh/lore/rust-cargo:latest@sha256:67fcb8d0365c8bb0dd95da2a3b7acfb3d2c72b9823a9f363f9d4264376e9038b"
+bundle = "ghcr.io/ocx-sh/lore/rust-essentials"
+bundle_tag = "latest"
+
+[[rule.requires]]
+kind = "skill"
+name = "rust-cargo-reference"
+id = "./rust-cargo-reference:0"
+
+[[rule]]
+name = "rust-quality"
+pinned = "ghcr.io/ocx-sh/lore/rust-quality:latest@sha256:dbbfce32562e5f4a6e40918f3c0a37be1b6632ecf6664ce25e32010f3dd93303"
+bundle = "ghcr.io/ocx-sh/lore/rust-essentials"
+bundle_tag = "latest"
+
+[[rule.requires]]
+kind = "skill"
+name = "rust-quality-reference"
+id = "./rust-quality-reference:0"
+
+[[rule]]
+name = "ux-quality"
+pinned = "ghcr.io/ocx-sh/lore/ux-quality:latest@sha256:d3c00fd07a793605d84ee3470c0f74a243bf9b756b87d43ceb1ab8e490b67635"
+bundle = "ghcr.io/ocx-sh/lore/ux-essentials"
+bundle_tag = "latest"
+
+[[rule.requires]]
+kind = "skill"
+name = "ux-quality-reference"
+id = "./ux-quality-reference:0"
+
+[[bundle]]
+name = "bazel-essentials"
+repo = "ghcr.io/ocx-sh/lore/bazel-essentials"
+tag = "latest"
+pinned = "ghcr.io/ocx-sh/lore/bazel-essentials@sha256:031a99bcab08782e2a8caa9d9fcbbb66da7ad251eb0ef1d22a3be6c5e4207b7a"
+
+[[bundle.member]]
+kind = "skill"
+name = "bazel-adopt"
+id = "ghcr.io/ocx-sh/lore/bazel-adopt:latest"
+
+[[bundle.member]]
+kind = "skill"
+name = "bazel-diagnose"
+id = "ghcr.io/ocx-sh/lore/bazel-diagnose:latest"
+
+[[bundle.member]]
+kind = "rule"
+name = "bazel-quality"
+id = "ghcr.io/ocx-sh/lore/bazel-quality:latest"
+
+[[bundle]]
+name = "ci-essentials"
+repo = "ghcr.io/ocx-sh/lore/ci-essentials"
+tag = "latest"
+pinned = "ghcr.io/ocx-sh/lore/ci-essentials@sha256:9a6fec7c3a8e10204427ac9eee4fb791c8663e356d4ddb82d472297cc9f3d853"
+
+[[bundle.member]]
+kind = "skill"
+name = "ci-diagnose"
+id = "ghcr.io/ocx-sh/lore/ci-diagnose:latest"
+
+[[bundle.member]]
+kind = "skill"
+name = "ci-review"
+id = "ghcr.io/ocx-sh/lore/ci-review:latest"
+
+[[bundle.member]]
+kind = "skill"
+name = "github-action-author"
+id = "ghcr.io/ocx-sh/lore/github-action-author:latest"
+
+[[bundle.member]]
+kind = "skill"
+name = "gitlab-component-author"
+id = "ghcr.io/ocx-sh/lore/gitlab-component-author:latest"
+
+[[bundle.member]]
+kind = "skill"
+name = "gitlab-function-author"
+id = "ghcr.io/ocx-sh/lore/gitlab-function-author:latest"
+
+[[bundle.member]]
+kind = "rule"
+name = "github-actions-quality"
+id = "ghcr.io/ocx-sh/lore/github-actions-quality:latest"
+
+[[bundle.member]]
+kind = "rule"
+name = "gitlab-ci-quality"
+id = "ghcr.io/ocx-sh/lore/gitlab-ci-quality:latest"
+
+[[bundle]]
+name = "code-docs-essentials"
+repo = "ghcr.io/ocx-sh/lore/code-docs-essentials"
+tag = "latest"
+pinned = "ghcr.io/ocx-sh/lore/code-docs-essentials@sha256:183da12123e068eb066bd211bd837e4a8fcd5f2de1f1db222b3c34e0b740039a"
+
+[[bundle.member]]
+kind = "skill"
+name = "code-docs-cleanup"
+id = "ghcr.io/ocx-sh/lore/code-docs-cleanup:latest"
+
+[[bundle.member]]
+kind = "rule"
+name = "code-docs"
+id = "ghcr.io/ocx-sh/lore/code-docs:latest"
+
+[[bundle]]
+name = "docs-essentials"
+repo = "ghcr.io/ocx-sh/lore/docs-essentials"
+tag = "latest"
+pinned = "ghcr.io/ocx-sh/lore/docs-essentials@sha256:21469c134d44ace8bc6f0d2468aadb972394c29aaf0deb0d52b33636832abb6d"
+
+[[bundle.member]]
+kind = "skill"
+name = "docs-instrument"
+id = "ghcr.io/ocx-sh/lore/docs-instrument:latest"
+
+[[bundle.member]]
+kind = "skill"
+name = "docs-plan"
+id = "ghcr.io/ocx-sh/lore/docs-plan:latest"
+
+[[bundle.member]]
+kind = "skill"
+name = "docs-review"
+id = "ghcr.io/ocx-sh/lore/docs-review:latest"
+
+[[bundle.member]]
+kind = "rule"
+name = "docs-quality"
+id = "ghcr.io/ocx-sh/lore/docs-quality:latest"
+
+[[bundle]]
+name = "rust-essentials"
+repo = "ghcr.io/ocx-sh/lore/rust-essentials"
+tag = "latest"
+pinned = "ghcr.io/ocx-sh/lore/rust-essentials@sha256:cf23f23d5d652853ddce8d219dc7c9b6949ad0d5b87765dae652f91b52511a5f"
+
+[[bundle.member]]
+kind = "skill"
+name = "code-docs-cleanup"
+id = "ghcr.io/ocx-sh/lore/code-docs-cleanup:latest"
+
+[[bundle.member]]
+kind = "rule"
+name = "code-docs"
+id = "ghcr.io/ocx-sh/lore/code-docs:latest"
+
+[[bundle.member]]
+kind = "rule"
+name = "rust-cargo"
+id = "ghcr.io/ocx-sh/lore/rust-cargo:latest"
+
+[[bundle.member]]
+kind = "rule"
+name = "rust-quality"
+id = "ghcr.io/ocx-sh/lore/rust-quality:latest"
+
+[[bundle]]
+name = "ux-essentials"
+repo = "ghcr.io/ocx-sh/lore/ux-essentials"
+tag = "latest"
+pinned = "ghcr.io/ocx-sh/lore/ux-essentials@sha256:21b71d074f6563e1e8ed62a5b4a1ff6973f4aa30c856135d0105e23f75ea186a"
+
+[[bundle.member]]
+kind = "skill"
+name = "cli-arguments"
+id = "ghcr.io/ocx-sh/lore/cli-arguments:latest"
+
+[[bundle.member]]
+kind = "skill"
+name = "cli-json-review"
+id = "ghcr.io/ocx-sh/lore/cli-json-review:latest"
+
+[[bundle.member]]
+kind = "skill"
+name = "json-documents"
+id = "ghcr.io/ocx-sh/lore/json-documents:latest"
+
+[[bundle.member]]
+kind = "skill"
+name = "ux-agent-interfaces"
+id = "ghcr.io/ocx-sh/lore/ux-agent-interfaces:latest"
+
+[[bundle.member]]
+kind = "skill"
+name = "ux-cli"
+id = "ghcr.io/ocx-sh/lore/ux-cli:latest"
+
+[[bundle.member]]
+kind = "skill"
+name = "ux-review"
+id = "ghcr.io/ocx-sh/lore/ux-review:latest"
+
+[[bundle.member]]
+kind = "rule"
+name = "ux-quality"
+id = "ghcr.io/ocx-sh/lore/ux-quality:latest"
