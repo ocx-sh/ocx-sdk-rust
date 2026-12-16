@@ -1,0 +1,16 @@
+{
+  "name": "ocx-sdk-rust-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gen": "node scripts/gen-content.mjs",
+    "dev": "pnpm gen && astro dev",
+    "build": "pnpm gen && astro build",
+    "check": "ocx-site check --dist dist"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "0.42.4",
+    "@ocx-sh/theme": "0.7.0",
+    "astro": "7.5.1"
+  }
+}

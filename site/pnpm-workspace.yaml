@@ -1,0 +1,9 @@
+allowBuilds:
+  esbuild: true
+minimumReleaseAgeExclude:
+  - '@ocx-sh/theme@0.7.0'
+patchedDependencies:
+  '@ocx-sh/theme': patches/@ocx-sh__theme.patch
+overrides:
+  # The theme's check (C-070) tests against this Pagefind; Starlight's range would otherwise resolve newer.
+  pagefind: 1.5.2
