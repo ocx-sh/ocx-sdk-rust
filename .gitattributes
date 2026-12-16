@@ -1,0 +1,2 @@
+# LF on every platform: the generator and corpus checks compare bytes, and Windows runners check out CRLF by default.
+* text=auto eol=lf

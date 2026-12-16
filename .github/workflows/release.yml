@@ -1,0 +1,90 @@
+name: release
+
+# Publishes the crate to crates.io through trusted publishing. Dispatch only, from main, after the
+# `crates-io` environment approves. The owner registers this repository and file as the trusted
+# publisher on crates.io after the one-time token publish of the first version.
+# The `version` input must equal the version in Cargo.toml and Cargo.lock, and the tag `v<version>` must
+# point at the dispatched commit; the verify job checks both before anything is published. A dry run
+# (the default) verifies and rehearses the publish but never publishes.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The version to release, X.Y.Z, as in Cargo.toml; the tag v<version> must point at this commit
+        required: true
+        type: string
+      dry_run:
+        description: Verify and rehearse the publish, but do not publish
+        required: true
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # the tag check below needs every tag
+      - name: Setup
+        uses: ocx-sh/conventions/.github/actions/setup@78686c9ef554ff479898e2a423c176714ed115ac # v0.3.7
+        with:
+          groups: default,lint,test,docs # `task verify` runs the lint, test and docs jobs of verify-basic in one job
+      - name: Check the version and the tag
+        env:
+          VERSION: ${{ inputs.version }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "release: version '$VERSION' is not X.Y.Z" >&2
+            exit 1
+          fi
+          task release:validate VERSION="$VERSION"
+          tagged=$(git rev-parse --verify --quiet "refs/tags/v$VERSION^{commit}" || true)
+          if [ "$tagged" != "$SHA" ]; then
+            echo "release: tag v$VERSION points at '${tagged:-nothing}', not at the dispatched commit $SHA" >&2
+            exit 1
+          fi
+      - name: Release gate
+        run: task release:verify
+
+  publish:
+    name: Publish
+    needs: [verify]
+    if: github.ref == 'refs/heads/main' && !inputs.dry_run
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: crates-io
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup
+        uses: ocx-sh/conventions/.github/actions/setup@78686c9ef554ff479898e2a423c176714ed115ac # v0.3.7
+        with:
+          groups: default
+      - name: Exchange the OIDC token for a short-lived crates.io token
+        id: auth
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+      - name: Publish
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: task release:publish

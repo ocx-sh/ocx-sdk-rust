@@ -1,0 +1,9 @@
+target/
+.claude/state/
+site/node_modules/
+site/dist/
+site/.astro/
+site/a11y/node_modules/
+# Built from docs/ by `pnpm gen` on every site build.
+site/src/content/
+__pycache__/
