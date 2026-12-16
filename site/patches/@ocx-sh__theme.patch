@@ -1,0 +1,121 @@
+diff --git a/src/nav.json b/src/nav.json
+index bbb897ee4aad7e0fec4e8e23dc5546a6e8b2c07a..e06712cbda4fa0dce3aede7f006a318baff98f61 100644
+--- a/src/nav.json
++++ b/src/nav.json
+@@ -20,7 +20,7 @@
+       "label": "integrations",
+       "href": "/integrations/",
+       "blurb": "ocx inside your build system, CI and editor.",
+-      "all": "all integrations →",
++      "all": "integrations →",
+       "categories": [
+         { "id": "build", "label": "build" },
+         { "id": "ci", "label": "ci" },
+@@ -33,7 +33,7 @@
+       "label": "apps",
+       "href": "/apps/",
+       "blurb": "Standalone tools built on ocx.",
+-      "all": "all apps →",
++      "all": "apps →",
+       "categories": [
+         { "id": "publish", "label": "publish" },
+         { "id": "agents", "label": "agents" }
+@@ -60,6 +60,7 @@
+     { "path": "/catalog/", "repo": "ocx-sh/index", "search": false },
+     { "path": "/integrations/bazel/", "repo": "ocx-sh/rules_ocx", "search": true },
+     { "path": "/integrations/python/", "repo": "ocx-sh/ocx-sdk-python", "search": true },
++    { "path": "/integrations/rust/", "repo": "ocx-sh/ocx-sdk-rust", "search": true },
+     { "path": "/integrations/cmake/", "repo": "ocx-sh/find_ocx", "search": true },
+     { "path": "/integrations/devcontainer/", "repo": "ocx-sh/devcontainer-features", "search": true },
+     { "path": "/apps/catalog/", "repo": "ocx-sh/catalog", "search": true },
+diff --git a/src/starlight/MobileTableOfContents.astro b/src/starlight/MobileTableOfContents.astro
+index c7f008e980627d4c1aae75b882ea9d6190bdee9a..686dbedcef4ccb24a87988085953cdc2f3f66957 100644
+--- a/src/starlight/MobileTableOfContents.astro
++++ b/src/starlight/MobileTableOfContents.astro
+@@ -11,7 +11,10 @@ const { toc } = Astro.locals.starlightRoute;
+ 
+ {toc && (
+   <mobile-starlight-toc data-min-h={toc.minHeadingLevel} data-max-h={toc.maxHeadingLevel}>
+-    <nav aria-labelledby="starlight__on-this-page--mobile">
++    {/* shortcut: fixed here until @ocx-sh/theme ships it upstream (follow-up E5), remove when the theme version is raised.
++    The outline's name comes from aria-labelledby; page_structure.py (UX-A11Y-33) reads aria-label, so without it the outline's
++    links count as site chrome and one target carries a link text per heading. aria-label repeats the heading's text. */}
++    <nav aria-label={Astro.locals.t('tableOfContents.onThisPage')} aria-labelledby="starlight__on-this-page--mobile">
+       <details id="starlight__mobile-toc">
+         <summary id="starlight__on-this-page--mobile" class="sl-flex">
+           <span class="toggle sl-flex">
+diff --git a/src/starlight/Search.astro b/src/starlight/Search.astro
+index f2146f17bca999bd39af865ab0c8373ea742897b..ef0cc11b146f3611b0946b359ce2a0d2a41b15c7 100644
+--- a/src/starlight/Search.astro
++++ b/src/starlight/Search.astro
+@@ -43,9 +43,12 @@ const content = { ...api.getContentProps(), 'aria-describedby': undefined };
+     </span>
+     {/* The platform key is CSS (`html[data-platform]`, set before paint by Head.astro): no script here. */}
+     <kbd class="sl-hidden md:sl-flex">
+-      <kbd class="ocx-search__ctrl">{Astro.locals.t('search.ctrlKey')}</kbd>
+-      <kbd class="ocx-search__cmd">⌘</kbd>
+-      <kbd>K</kbd>
++      {/* shortcut: fixed here until @ocx-sh/theme ships it upstream (follow-up E5), remove when the theme version is raised.
++      The key labels are generated content, so the visible text the name must contain stays "Search" (axe label-content-name-mismatch);
++      aria-keyshortcuts carries the shortcut. */}
++      <kbd class="ocx-search__ctrl" data-key={Astro.locals.t('search.ctrlKey')}></kbd>
++      <kbd class="ocx-search__cmd" data-key="⌘"></kbd>
++      <kbd data-key="K"></kbd>
+     </kbd>
+   </button>
+   {/* Top layer (manual popover): the header's stacking context and the fixed mobile menu toggle
+@@ -216,6 +219,9 @@ const content = { ...api.getContentProps(), 'aria-describedby': undefined };
+    * paint, so the key is final on first paint; without script there is no shortcut, so no hint. In
+    * ocx, after starlight.utils' `md:sl-flex`. */
+   @layer ocx {
++    site-search button kbd[data-key]::before {
++      content: attr(data-key);
++    }
+     :root:not([data-platform]) site-search button > kbd,
+     :root[data-platform='mac'] .ocx-search__ctrl,
+     :root:not([data-platform='mac']) .ocx-search__cmd {
+diff --git a/src/starlight/TableOfContents.astro b/src/starlight/TableOfContents.astro
+index 175669c6059a4d1e85ece1d806035294c7f6a29f..2f7a6380d582d640bbfc12cd191c645978a9c9de 100644
+--- a/src/starlight/TableOfContents.astro
++++ b/src/starlight/TableOfContents.astro
+@@ -54,7 +54,10 @@ const TAIL =
+ 
+ {toc && (
+   <starlight-toc data-min-h={toc.minHeadingLevel} data-max-h={toc.maxHeadingLevel}>
+-    <nav aria-labelledby="starlight__on-this-page">
++    {/* shortcut: fixed here until @ocx-sh/theme ships it upstream (follow-up E5), remove when the theme version is raised.
++    The outline's name comes from aria-labelledby; page_structure.py (UX-A11Y-33) reads aria-label, so without it the outline's
++    links count as site chrome and one target carries a link text per heading. aria-label repeats the heading's text. */}
++    <nav aria-label={Astro.locals.t('tableOfContents.onThisPage')} aria-labelledby="starlight__on-this-page">
+       <h2 id="starlight__on-this-page">{Astro.locals.t('tableOfContents.onThisPage')}</h2>
+       <TocList toc={toc.items} fold={fold} />
+     </nav>
+diff --git a/src/starlight/index.mjs b/src/starlight/index.mjs
+index ef414b0ba477dc46840b76abd4c5ab619ae3badb..5d61cb60a5430cdb6593fb32b1f936e1e7d68499 100644
+--- a/src/starlight/index.mjs
++++ b/src/starlight/index.mjs
+@@ -216,6 +216,10 @@ export default function ocxTheme({ breadcrumbs = {}, math = false, glossary, fol
+     hooks: {
+       'config:setup'({ config, astroConfig, updateConfig, addIntegration, addRouteMiddleware, logger }) {
+         const own = astroConfig.base.endsWith('/') ? astroConfig.base : `${astroConfig.base}/`;
++        // shortcut: nav.json is patched to claim /integrations/rust/ (E5: ocx-sh/website has no entry yet);
++        // drop the patch with the theme release that carries the claim.
++        // shortcut: fixed here until @ocx-sh/theme ships it upstream (follow-up E5), remove when the theme version is raised:
++        // nav.json hub `all` labels read "integrations" and "apps", so one target carries one link text (UX-A11Y-33).
+         const claims = nav.claims.map((c) => c.path);
+         if (!claims.includes(own))
+           throw new Error(`@ocx-sh/theme: base "${own}" is not a claim path; claims: ${claims.join(', ')}`);
+diff --git a/src/starlight/starlight.css b/src/starlight/starlight.css
+index 7da435f00daa2d7902b9ec54680d674c1ef0394a..738e60bc3b39cde00b99915923d258943abb026f 100644
+--- a/src/starlight/starlight.css
++++ b/src/starlight/starlight.css
+@@ -270,6 +270,9 @@ starlight-toc a {
+   font-size: var(--ocx-text-sm); color: var(--ocx-color-fg-muted);
+ }
+ starlight-toc a:hover { color: var(--ocx-color-fg); }
++/* shortcut: fixed here until @ocx-sh/theme ships it upstream (follow-up E5), remove when the theme version is raised.
++ * A row is 23.6px tall (0.5rem padding and a 1.25 line of 0.875rem text), under the 24px target of WCAG 2.5.8 (axe target-size). */
++starlight-toc a { min-block-size: 1.5rem; box-sizing: border-box; }
+ /* The marker and the hover ink fade once the reader scrolls or points at the outline (Search.astro's
+  * script sets `data-live` then): the init pass that marks the first entry stays a snap (D-R7 c). */
+ starlight-toc[data-live] a { transition: color var(--ocx-duration-base), border-inline-start-color var(--ocx-duration-base); }

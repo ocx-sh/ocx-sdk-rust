@@ -1,0 +1,18 @@
+/*
+ * shortcut: fixed here until @ocx-sh/theme ships it upstream (follow-up E5), remove when the theme version is raised.
+ * The theme ships Plex Sans italic faces; the first <em> on a page downloads one (about 25 KB).
+ * Emphasis renders as semibold instead, until the theme budgets for, or stops shipping, the italic faces.
+ */
+em {
+  font-style: normal;
+  font-weight: 600;
+}
+
+/*
+ * shortcut: fixed here until @ocx-sh/theme ships it upstream (follow-up E5), remove when the theme version is raised.
+ * A fence with no grammar (`text`) gets Expressive Code's default foreground, #bbbbbb: 1.8:1 on the light code
+ * background (axe color-contrast). The theme's own code foreground is a variable that switches per scheme.
+ */
+.expressive-code pre:is([data-language='text'], [data-language='txt'], [data-language='plaintext']) code span {
+  --0: var(--ocx-color-code-fg) !important;
+}
