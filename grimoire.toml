@@ -15,5 +15,5 @@ ocx-theme = "ghcr.io/ocx-sh/lore/ocx-theme:latest"
 sdk-family-reference = "./lore/skills/sdk-family-reference"
 
 [rules]
-rust-library = "./agent-config/rust-library.md"
-sdk-family = "./agent-config/sdk-family.md"
+rust-library = "./agentic/rules/rust-library.md"
+sdk-family = "./agentic/rules/sdk-family.md"

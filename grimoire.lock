@@ -3,9 +3,9 @@ agent = []
 [metadata]
 lock_version = 1
 declaration_hash_version = 1
-declaration_hash = "sha256:c2d775695960cd593a697e32aedcbeea93618a1d13d6d7b21604e3c3288327fc"
+declaration_hash = "sha256:8ce42dbc3ac3ea7efa610cac3f6de331bf162e4b1f722f6ac5c952a4a26c1f31"
 generated_by = "grim 0.17.0"
-generated_at = "2026-12-15T07:08:24Z"
+generated_at = "2026-12-16T22:43:56Z"
 
 [[skill]]
 name = "ci-diagnose"
@@ -202,7 +202,7 @@ pinned = "ghcr.io/ocx-sh/lore/rust-quality-reference:0@sha256:67286b402c21cc7356
 [[skill]]
 name = "sdk-family-reference"
 path = "./lore/skills/sdk-family-reference"
-hash = "sha256:1a2c61ba97c7b1741fe172984d651a718d0b134d7a473cb5c689743865fd4f43"
+hash = "sha256:be065da9f22ad31235146b3aa4bc4b6fa75cce6f7b4507b48abbd2a7883e302e"
 
 [[skill]]
 name = "ux-agent-interfaces"
@@ -314,7 +314,7 @@ id = "./rust-cargo-reference:0"
 
 [[rule]]
 name = "rust-library"
-path = "./agent-config/rust-library.md"
+path = "./agentic/rules/rust-library.md"
 hash = "sha256:a09df0190e733a500bf7b223b20d7e578b3b3f6ba273fd11486e2bb0588ede38"
 
 [[rule]]
@@ -330,7 +330,7 @@ id = "./rust-quality-reference:0"
 
 [[rule]]
 name = "sdk-family"
-path = "./agent-config/sdk-family.md"
+path = "./agentic/rules/sdk-family.md"
 hash = "sha256:cd25e701e83f3d119309b78baaddcf64d06b77a378fd6a1291f6d17d06b9cc84"
 
 [[rule]]

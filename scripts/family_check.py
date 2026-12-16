@@ -4,7 +4,7 @@
 Fails on `Command::new` or a `.message` read in shipped code outside `src/generated/`
 (test-only sources are skipped, see `is_test_source`), a default-build
 direct dependency other than serde and serde_json, and `self setup` or a PATH or profile
-write in `src/bootstrap/`, and drift between `agent-config/sdk-family.md` and the publishable
+write in `src/bootstrap/`, and drift between `agentic/rules/sdk-family.md` and the publishable
 `lore/rules/sdk-family.md`. Exits 1 with one `path:line: reason` per finding.
 """
 import re
@@ -83,19 +83,19 @@ def _installed_form(text: str) -> list:
 
 def check_rule_sync(root: Path) -> tuple:
     """Return (findings, skip reason). Both files must agree once the installed copy exists."""
-    lore, installed = root / "lore/rules/sdk-family.md", root / "agent-config/sdk-family.md"
+    lore, installed = root / "lore/rules/sdk-family.md", root / "agentic/rules/sdk-family.md"
     if not lore.is_file():
         return [], "lore/rules/sdk-family.md is absent"
     if not installed.is_file():
         if _declares_path_source(root, "sdk-family"):
-            return ["agent-config/sdk-family.md: missing, but grimoire.toml declares a path source for sdk-family"], None
-        return [], "agent-config/sdk-family.md is absent and grimoire.toml declares no path source for sdk-family"
+            return ["agentic/rules/sdk-family.md: missing, but grimoire.toml declares a path source for sdk-family"], None
+        return [], "agentic/rules/sdk-family.md is absent and grimoire.toml declares no path source for sdk-family"
     want, have = _installed_form(lore.read_text()), installed.read_text().splitlines()
     for n in range(max(len(want), len(have))):
         a = want[n] if n < len(want) else "<end of file>"
         b = have[n] if n < len(have) else "<end of file>"
         if a != b:
-            return [f"agent-config/sdk-family.md:{n + 1}: differs from lore/rules/sdk-family.md; expected {a!r}, found {b!r}"], None
+            return [f"agentic/rules/sdk-family.md:{n + 1}: differs from lore/rules/sdk-family.md; expected {a!r}, found {b!r}"], None
     return [], None
 
 

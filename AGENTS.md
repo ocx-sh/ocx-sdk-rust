@@ -43,7 +43,7 @@ Quick unit run without the gate: `ocx exec -- task test:unit`.
 - `tests/` holds the integration tests: `integration.rs`, `bootstrap*.rs`, `docs.rs`, with `fixtures/`, `support/` and `conformance/`. Unit tests sit beside the code, and `src/conformance_tests.rs` holds the conformance cases.
 - `docs/` is the documentation site source (`concepts/`, `guide/`, `reference/`).
 - `lore/` holds the sdk-family rule, skill and bundle, with `publish.toml`.
-- `agent-config/` holds repo-local agent rules. `rust-library.md` lists where this library deviates from the house Rust rules.
+- `agentic/rules/` holds repo-local agent rules, the path sources in `grimoire.toml`. `rust-library.md` lists where this library deviates from the house Rust rules.
 - `scripts/` holds helper scripts such as `install_tool.py`, with tests in `scripts/tests/`.
 - `taskfiles/` holds the task definitions included by `taskfile.yml`.
 
