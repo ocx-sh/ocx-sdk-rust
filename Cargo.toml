@@ -1,0 +1,88 @@
+[package]
+name = "ocx-sdk"
+version = "0.1.0"
+edition = "2024"
+# Floor: the generated code uses edition-2024 let-chains (stable in 1.88). The `--all-features` dependency set
+# (sha2 0.11, zip 9.7) also needs 1.88.
+rust-version = "1.88"
+description = "Typed Rust client for the ocx CLI: generated commands and reports, plus session, retry and bootstrap helpers."
+license = "Apache-2.0"
+repository = "https://github.com/ocx-sh/ocx-sdk-rust"
+readme = "README.md"
+keywords = ["ocx", "sdk", "oci", "package-manager"]
+categories = ["api-bindings", "command-line-interface"]
+# Anchored: an unanchored `LICENSE` or `README.md` also matches the copies in every subdirectory, vendored ones included.
+include = ["/src/**", "/README.md", "/LICENSE", "/Cargo.toml"]
+
+[features]
+default = []
+# Downloads and verifies an `ocx` binary when none is installed. Off by default: the default build carries
+# `serde` and `serde_json` only.
+bootstrap = [
+  "dep:ureq",
+  "dep:sha2",
+  "dep:zip",
+  "dep:tar",
+  "dep:flate2",
+]
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+ureq = { version = "3.6", default-features = false, features = ["rustls", "platform-verifier"], optional = true }
+sha2 = { version = "0.11", optional = true }
+flate2 = { version = "1.1", default-features = false, features = ["rust_backend"], optional = true }
+zip = { version = "9.7", default-features = false, features = ["deflate-flate2"], optional = true }
+
+[target.'cfg(not(windows))'.dependencies]
+tar = { version = "0.4.45", default-features = false, optional = true }
+
+[dev-dependencies]
+toml = "0.9"
+tempfile = "3"
+# Hashes the vendored corpus and builds archive digests; the feature-gated copy is for bootstrap itself.
+sha2 = "0.11"
+# Server side of the bootstrap test TLS endpoint.
+rustls = { version = "0.23", default-features = false, features = ["aws-lc-rs", "std"] }
+# Test CA and leaf certificates, generated per test process; the same crypto backend as `rustls` above.
+rcgen = { version = "0.14", default-features = false, features = ["crypto", "pem", "aws_lc_rs"] }
+
+[package.metadata.ocx-sdk]
+# S0: the generator package `src/generated/` was produced from: the ocx.toml `sdkgen` tag and the
+# digest of its image index, which holds every platform ocx.lock lists.
+sdkgen = "ghcr.io/ocx-sh/ocx/sdkgen:0.7.0-canary_20261215193821@sha256:30f1c9bf4f6a84d5bc7b964304636d1f29ee79c7493f9480dde34dc9702d17ae"
+minimum-ocx = "0.7.0"
+tested-ocx = "0.7.0"
+
+[package.metadata.cargo-shear]
+# `src/lib.rs` reaches the generated layer through `#[path = "generated/lib.rs"]`, which shear does not follow.
+ignored-paths = ["src/generated/*.rs"]
+
+[package.metadata.docs.rs]
+all-features = true
+
+[workspace]
+
+[workspace.lints.rust]
+warnings = "deny"
+# deny, not forbid: the generated process-tree kill declares its own FFI items (N2 forbids libc and windows-sys),
+# each carrying an item-level allow and a SAFETY comment. Deviation LINT-07, ADR "Architectural deviations".
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"
+indexing_slicing = "warn"
+panic_in_result_fn = "warn"
+unwrap_in_result = "warn"
+get_unwrap = "warn"
+dbg_macro = "warn"
+todo = "warn"
+mem_forget = "warn"
+string_slice = "warn"
+integer_division = "warn"
+await_holding_lock = "warn"
+await_holding_refcell_ref = "warn"
+
+[lints]
+workspace = true

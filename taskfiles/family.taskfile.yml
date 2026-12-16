@@ -1,0 +1,7 @@
+version: '3'
+
+tasks:
+  check:
+    desc: Fail on Command::new, .message reads, extra default dependencies and machine changes in bootstrap
+    cmds:
+      - "{{.PYTHON}} scripts/family_check.py"

@@ -1,0 +1,7 @@
+version: '3'
+
+tasks:
+  install:
+    desc: Install the pinned cargo-semver-checks and cargo-shear into target/tools/ (sha256 checked)
+    cmds:
+      - "{{.PYTHON}} scripts/install_tool.py --dest target/tools"

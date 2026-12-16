@@ -1,0 +1,11 @@
+[metadata]
+lock_version = 4
+
+[[tool]]
+name = "ocx-sdkgen"
+group = "default"
+repository = "ghcr.io/ocx-sh/ocx/sdkgen"
+declared = "ghcr.io/ocx-sh/ocx/sdkgen:0.7.0-canary_20261215"
+
+[tool.platforms]
+"linux/amd64" = "sha256:1111111111111111111111111111111111111111111111111111111111111111"

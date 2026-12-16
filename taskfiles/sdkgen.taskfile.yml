@@ -1,0 +1,20 @@
+version: '3'
+
+tasks:
+  generate:
+    desc: Regenerate src/generated/ from the generator the Cargo.toml record names (SDKGEN_SOURCE=<ocx checkout> overrides)
+    cmds:
+      - "{{.PYTHON}} scripts/sdkgen_check.py generate"
+  check:
+    desc: Regenerate into an empty directory and diff -r against src/generated/
+    cmds:
+      - "{{.PYTHON}} scripts/sdkgen_check.py check"
+  corpus-check:
+    desc: Compare tests/conformance/ with PROVENANCE and the recorded generator corpus (with a git record, SDKGEN_SOURCE=<ocx checkout> replaces the fetch)
+    cmds:
+      - "{{.PYTHON}} scripts/corpus_check.py"
+  additive-proof:
+    desc: Prove an additive contract change regenerates to a non-breaking release and a breaking one is caught
+    deps: [':tools:install']
+    cmds:
+      - "{{.PYTHON}} scripts/additive_contract.py"
