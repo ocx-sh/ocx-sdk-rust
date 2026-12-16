@@ -42,7 +42,7 @@ jobs:
         run: task ci:docs
       - name: Deploy
         id: deploy
-        uses: ocx-sh/website/.github/actions/deploy@37ada9d815fba073a3cb50e31c8b1af6e43258e5 # v0.7.0
+        uses: ocx-sh/website/.github/actions/deploy@1d261c3e678867fdf9833156e9b04295eddc19d4 # main
         with:
           dist: "site/dist"
           path: "/integrations/rust/"
