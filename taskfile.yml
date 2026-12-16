@@ -1,0 +1,92 @@
+# Seeded once by ocx-sh/conventions; this file belongs to the repo from here on.
+# The baseline tasks (setup, lock:check, secrets, baseline:check, release:prepare,
+# copier:update, ...) come from the template-owned taskfile below. Keep the task names
+# (baseline:check fails when one is missing). The repo-owned namespaces (rust, sdkgen, test, docs, release, family,
+# tools, scripts) each live in taskfiles/<name>.taskfile.yml.
+version: '3'
+
+includes:
+  baseline:
+    taskfile: ./taskfiles/baseline.taskfile.yml
+    flatten: true
+  rust: ./taskfiles/rust.taskfile.yml
+  sdkgen: ./taskfiles/sdkgen.taskfile.yml
+  test: ./taskfiles/test.taskfile.yml
+  docs: ./taskfiles/docs.taskfile.yml
+  release: ./taskfiles/release.taskfile.yml
+  family: ./taskfiles/family.taskfile.yml
+  tools: ./taskfiles/tools.taskfile.yml
+  scripts: ./taskfiles/scripts.taskfile.yml
+
+vars:
+  # `python3` is absent on Windows runners (the deep tier runs there); the interpreter is `python` there.
+  PYTHON: '{{if eq OS "windows"}}python{{else}}python3{{end}}'
+
+env:
+  # Windows Python decodes files and child output as cp1252 by default; every script here reads UTF-8.
+  PYTHONUTF8: '1'
+
+tasks:
+  verify:
+    desc: Full local gate, the same sequence verify-basic runs - lint job, test job, docs job
+    cmds:
+      - task: ci:lint
+      - task: lock:check
+      - task: baseline:check
+      - task: secrets
+      - task: workflows:lint
+      - task: ci:test
+      - task: ci:docs
+
+  ci:lint:
+    desc: Lint, format, supply-chain and generated-code gates
+    cmds:
+      - task: scripts:test
+      - task: scripts:records
+      - task: rust:fmt
+      - task: rust:clippy
+      - task: rust:deny
+      - task: rust:semver
+      - task: rust:package
+      - task: rust:publish-dry-run
+      - task: rust:shear
+      - task: family:check
+      - task: sdkgen:check
+      - task: sdkgen:corpus-check
+
+  ci:test:
+    desc: Builds, unit, conformance, bootstrap and docs tests, MSRV builds and the integration suite (JUnit XML goes to target/reports/junit/)
+    cmds:
+      - mkdir -p target/reports/junit
+      - task: rust:build
+      - task: rust:test
+      - task: rust:compile-fail
+      - task: test:conformance
+      - task: test:bootstrap
+      - task: test:docs
+      - task: rust:msrv
+      - task: rust:msrv-unlocked
+      - task: test:integration
+
+  ci:build:
+    desc: Build the crate with every feature
+    cmds:
+      - task: rust:build
+
+  ci:docs:
+    desc: Docs checks, site build and the accessibility gate
+    cmds:
+      - cmd: echo "docs:a11y (the accessibility gate) stands in for the Lighthouse budget in this repository"
+        silent: true
+      - task: docs:check
+      - task: docs:build
+      - task: docs:a11y
+
+  ci:deep:
+    desc: Deep tier (nightly verify-deep); JUnit XML goes to target/reports/junit/
+    cmds:
+      - mkdir -p target/reports/junit
+      - task: test:deep
+      - task: sdkgen:additive-proof
+      # cargo-deny is in the lint group, which this job's setup does not install; `ocx exec` installs it on demand.
+      - ocx exec -g lint -- cargo-deny check advisories

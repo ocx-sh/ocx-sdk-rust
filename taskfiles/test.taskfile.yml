@@ -1,0 +1,115 @@
+version: '3'
+
+tasks:
+  binary:
+    desc: "Print the absolute path of a binding's binary (task test:binary BINDING=ocx)"
+    requires:
+      vars: [BINDING]
+    silent: true
+    cmds:
+      - |
+        set -eu
+        ref=$({{.PYTHON}} - '{{.BINDING}}' <<'PY'
+        import sys, tomllib
+        name = sys.argv[1]
+        with open("ocx.toml", "rb") as handle:
+            tools = tomllib.load(handle)["group"]["test"]["tools"]
+        if name not in tools:
+            sys.exit(f"test:binary: no binding {name!r} in [group.test.tools]; known: {', '.join(sorted(tools))}")
+        print(tools[name], end="")  # a Windows line end would leave a carriage return in `ref`
+        PY
+        )
+        ocx pull -g test >&2
+        root=$(ocx --format json package which "$ref" | {{.PYTHON}} -c 'import json,sys; print(next(iter(json.load(sys.stdin)["paths"].values()))["path"], end="")')
+        for candidate in "$root/content/bin/ocx" "$root/content/bin/ocx.exe"; do
+          if [ -f "$candidate" ]; then echo "$candidate"; exit 0; fi
+        done
+        echo "test:binary: no ocx binary below $root/content/bin" >&2
+        exit 1
+
+  # Every nextest call goes through scripts/nextest_run.py: it adds --locked --all-features --no-tests=fail (a filter that
+  # selects nothing fails) and copies the JUnit file to target/reports/junit/<label>.xml, where CI reads it.
+  windows:
+    desc: Unit tier on a Windows host from WSL, staged under OCX_WINTEST_DIR; prints one skip line and passes when it is unset
+    cmds:
+      - |
+        if [ -z "${OCX_WINTEST_DIR:-}" ]; then
+          echo "test:windows SKIPPED: OCX_WINTEST_DIR is not set, so nothing ran on Windows"
+          exit 0
+        fi
+        scripts/wintest.sh {{.CLI_ARGS}}
+
+  unit:
+    desc: Unit tier, default nextest profile - the lib and the test binaries that need no registry and no binary, minus conformance and docs
+    cmds:
+      - "{{.PYTHON}} scripts/nextest_run.py unit default -E 'not (test(/^conformance::/) | binary(docs))'"
+
+  conformance:
+    desc: Conformance corpus tests (in-crate, module conformance)
+    cmds:
+      - "{{.PYTHON}} scripts/nextest_run.py conformance default -E 'test(/^conformance::/)'"
+
+  bootstrap:
+    desc: Bootstrap tests (fixture TLS server, no registry)
+    cmds:
+      - "{{.PYTHON}} scripts/nextest_run.py bootstrap integration -E 'binary(bootstrap)'"
+
+  docs:
+    desc: Docs fences bound to compiled examples (the examples that need a binary run under task test:integration)
+    cmds:
+      - "{{.PYTHON}} scripts/nextest_run.py docs default -E 'binary(docs)'"
+
+  integration:
+    desc: Run the integration suite once per ocx.sh/ocx/cli binding of [group.test.tools] against a local registry (needs docker)
+    vars:
+      REGISTRY_PORT: '{{.REGISTRY_PORT | default "5000"}}'
+    env:
+      REGISTRY_PORT: '{{.REGISTRY_PORT}}'
+    cmds:
+      - |
+        set -eu
+        # shortcut: one shell script keeps the container trap in one process; split it when a second consumer needs the registry.
+        # registry:2 (a tag), pinned by the index digest.
+        image='registry@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373'
+        port="$REGISTRY_PORT"
+        {{.PYTHON}} - "$port" <<'PY'
+        import socket, sys
+        with socket.socket() as s:
+            try:
+                s.bind(("127.0.0.1", int(sys.argv[1])))
+            except OSError:
+                sys.exit(f"test:integration: host port {sys.argv[1]} is busy; pass REGISTRY_PORT=<free port>")
+        PY
+        name="ocx-sdk-rust-test-registry-$$"
+        trap 'docker rm -f "$name" >/dev/null 2>&1 || true' EXIT
+        docker run -d --name "$name" -p "127.0.0.1:$port:5000" "$image" >/dev/null
+        # The container answers /v2/ a moment after `docker run` returns: wait for it, bounded, before any test runs.
+        {{.PYTHON}} - "$port" <<'PY'
+        import sys, time, urllib.request
+        url = f"http://127.0.0.1:{sys.argv[1]}/v2/"
+        deadline = time.monotonic() + 30
+        while True:
+            try:
+                urllib.request.urlopen(url, timeout=2).close()
+                break
+            except OSError as error:
+                if time.monotonic() > deadline:
+                    sys.exit(f"test:integration: the registry did not answer {url} within 30 s ({error})")
+                time.sleep(0.5)
+        PY
+        export OCX_SDK_TEST_REGISTRY="localhost:$port"
+        export OCX_INSECURE_REGISTRIES="localhost:$port"
+        {{.PYTHON}} scripts/run_bindings.py --task '{{.TASK_EXE}}'
+
+  integration-free:
+    desc: The integration tests that need no local registry, once per binding (the deep tier on every OS); needs network for `ocx pull`, no container
+    cmds:
+      - "{{.PYTHON}} scripts/run_bindings.py --registry-free --task '{{.TASK_EXE}}'"
+
+  deep:
+    desc: Deep tier on the runner OS - unit, conformance, bootstrap and the registry-free integration tests (additive proof and advisories run beside it in ci:deep)
+    cmds:
+      - task: unit
+      - task: conformance
+      - task: bootstrap
+      - task: integration-free

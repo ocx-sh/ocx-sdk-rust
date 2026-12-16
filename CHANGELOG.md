@@ -1,0 +1,19 @@
+<!-- doc_type: changelog -->
+
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- Typed client for the `ocx` command-line tool: one method on `Ocx` per command, argument structs and report types *(sdk)*
+- Generated command layer built by the published `ghcr.io/ocx-sh/ocx/sdkgen` package, for `ocx` 0.7.0 or later and tested against 0.7.0, with Rust 1.88 as the minimum *(sdkgen)*
+- `session` module: a `Session` of environment pairs for the `ocx` child, with redaction of secret values in `Debug`, in the session and in the `Ocx` it is applied to; a secret the child prints on stderr is not scrubbed from `Error::Exited` *(session)*
+- `retry` module: `RetryPolicy` and `retry::run`, which retry only failures that `ocx` marks as retryable *(retry)*
+- `bootstrap` feature: `bootstrap::discover` and `bootstrap::ensure` find an `ocx` binary or download and verify one *(bootstrap)*
+- Documentation site with a quickstart, how-to guides, a reference, a concepts page and troubleshooting pages *(docs)*

@@ -1,0 +1,17 @@
+# The default profile is the every-pull-request unit tier: no registry, no binary, no network beyond localhost.
+# `integration` selects what needs a real `ocx` (task test:integration) or the fixture TLS server.
+# JUnit: each profile writes junit/<profile>.xml under target/nextest/<profile>/; scripts/nextest_run.py copies it to
+# target/reports/junit/<label>.xml, the path the workflows read. Keep the file name equal to the profile name.
+[profile.default]
+default-filter = "not (binary(integration) | binary(bootstrap) | test(/::live::/))"
+fail-fast = false
+
+[profile.default.junit]
+path = "junit/default.xml"
+
+[profile.integration]
+default-filter = "binary(integration) | binary(bootstrap) | test(/::live::/)"
+fail-fast = false
+
+[profile.integration.junit]
+path = "junit/integration.xml"

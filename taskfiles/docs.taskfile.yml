@@ -1,0 +1,42 @@
+version: '3'
+
+vars:
+  CHECKS: .claude/skills/docs-quality-reference/checks
+
+tasks:
+  check:
+    desc: docs-quality scripts in rule order, markdownlint and ocx-site check
+    cmds:
+      # DOC-TYPE-01: types and tiers; every later check reads the declaration.
+      - "{{.PYTHON}} {{.CHECKS}}/doc_declaration.py --root docs"
+      # DOC-PLAIN-02: sentence length and readability.
+      - "{{.PYTHON}} {{.CHECKS}}/prose.py --root docs"
+      # Per-type page contracts, then the landing page's hero shape and claims.
+      - "{{.PYTHON}} {{.CHECKS}}/page_type.py --root docs"
+      - "{{.PYTHON}} {{.CHECKS}}/landing_check.py --root docs"
+      # DOC-EX-01 and DOC-EX-02: fence keys and test keys, both ways (the wrapper admits .rs files).
+      - "{{.PYTHON}} scripts/doc_examples_rs.py --root docs --tests tests/docs"
+      # DOC-NAV-01 to DOC-NAV-06: navigation depth (exits 0 with no generator config).
+      - "{{.PYTHON}} {{.CHECKS}}/nav_depth.py --root docs"
+      # DOC-NAV-07: explicit anchors on cross-file link targets.
+      - "{{.PYTHON}} {{.CHECKS}}/links_raw.py --root docs"
+      - ocx exec -g docs -- npx --yes markdownlint-cli2@0.24.2 --config {{.CHECKS}}/markdownlint.jsonc 'docs/**/*.md'
+      # DOC-OBS-01: built-output links, so the site is built first.
+      - task: build
+      - ocx exec -g docs -- pnpm --dir site check
+  examples:
+    desc: Bind every rust-run fence to a tests/docs module and run the modules
+    cmds:
+      - "{{.PYTHON}} scripts/doc_examples_rs.py --root docs --tests tests/docs"
+      - task: :test:docs
+  build:
+    desc: Build the site into site/dist with base /integrations/rust/
+    dir: site
+    cmds:
+      - ocx exec -g docs -- pnpm install --frozen-lockfile
+      - ocx exec -g docs -- pnpm build
+  a11y:
+    # Needs the browser's system libraries; without root, export LD_LIBRARY_PATH (and PW_CHROMIUM) before running (site/a11y/README.md).
+    desc: ux-quality gate steps 2 to 4 on the served build; pass -- --red-demo for step 5
+    cmds:
+      - ocx exec -g docs -- sh site/a11y/run.sh {{.CLI_ARGS}}

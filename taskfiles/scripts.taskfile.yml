@@ -1,0 +1,12 @@
+version: '3'
+
+tasks:
+  test:
+    desc: Unit tests of the gate scripts (scripts/tests); the semver proofs need target/tools, which this task installs
+    deps: [':tools:install']
+    cmds:
+      - "{{.PYTHON}} -m unittest discover -s scripts/tests -p 'test_*.py'"
+  records:
+    desc: Fail unless the tested ocx version and the generator record agree across Cargo.toml, the bootstrap constant, ocx.toml, the docs and both PROVENANCE files
+    cmds:
+      - "{{.PYTHON}} scripts/version_records.py"
