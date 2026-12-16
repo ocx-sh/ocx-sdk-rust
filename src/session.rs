@@ -1,4 +1,4 @@
-//! Session configuration: typed environment settings applied to an [`Ocx`](crate::Ocx).
+//! Session configuration: typed environment settings applied to an [`Ocx`].
 
 use std::ffi::OsString;
 

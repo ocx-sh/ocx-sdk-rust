@@ -24,7 +24,7 @@ The gate `verify-basic` runs, in its order: `ci:lint`, `lock:check`, `baseline:c
 
 Tasks in `taskfile.yml` and `taskfiles/`:
 
-- `ci:lint`: `scripts:test`, `scripts:records` (tested-ocx and generator records agree), `rust:fmt`, `rust:clippy` (with the per-code ratchet), `rust:deny` (all features), `rust:semver`, `rust:package`, `rust:publish-dry-run`, `rust:shear`, `family:check`, `sdkgen:check`, `sdkgen:corpus-check`.
+- `ci:lint`: `scripts:test`, `scripts:records` (tested-ocx and generator records agree), `rust:fmt`, `rust:clippy` (with the per-code ratchet), `rust:doc`, `rust:deny` (all features), `rust:semver`, `rust:package`, `rust:publish-dry-run`, `rust:shear`, `family:check`, `sdkgen:check`, `sdkgen:corpus-check`.
 - `ci:test`: `rust:build`, `rust:test` (unit tier, then doctests), `rust:compile-fail` (each `compile_fail,E####` doctest reports only its pinned code), `test:conformance`, `test:bootstrap`, `test:docs`, `rust:msrv`, `rust:msrv-unlocked`, `test:integration` (once per `ocx.sh/ocx/cli` binding of `ocx.toml`; `test:binary BINDING=ocx` prints a binding's binary).
 - `ci:docs`: `docs:check`, `docs:build`, `docs:a11y`.
 - `ci:deep` (nightly `verify-deep`, three OS): `test:deep` (unit, conformance, bootstrap, registry-free integration), `sdkgen:additive-proof`, `cargo deny check advisories`.

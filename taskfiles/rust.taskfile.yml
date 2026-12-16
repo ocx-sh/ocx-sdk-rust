@@ -12,6 +12,11 @@ tasks:
       # A second run without -D warnings feeds the per-code ratchet.
       - cmd: |
           cargo clippy --all-targets --all-features --locked --message-format=json | {{.PYTHON}} scripts/clippy_ratchet.py --baseline clippy-warn-baseline.json
+  doc:
+    desc: cargo doc --no-deps with every feature and with none; any rustdoc warning fails
+    cmds:
+      - cargo doc --no-deps --locked --all-features
+      - cargo doc --no-deps --locked
   deny:
     desc: cargo deny check bans licenses sources (deny.toml `[graph]` covers every feature)
     cmds:

@@ -45,6 +45,7 @@ tasks:
       - task: scripts:records
       - task: rust:fmt
       - task: rust:clippy
+      - task: rust:doc
       - task: rust:deny
       - task: rust:semver
       - task: rust:package
