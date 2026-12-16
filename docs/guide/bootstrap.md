@@ -10,7 +10,7 @@ You end with a `Found` value that turns into an `Ocx` handle.
 You need the `bootstrap` feature for both calls on this page:
 
 ```sh
-cargo add --git https://github.com/ocx-sh/ocx-sdk-rust ocx-sdk --features bootstrap
+cargo add ocx-sdk --features bootstrap
 ```
 
 The feature pulls in `ureq` with `rustls`, and that pulls in `aws-lc-rs`.

@@ -9,8 +9,7 @@ The item-level API is generated from the source and lives on docs.rs.
 ## Item-level API {#items}
 
 The item-level API is at [docs.rs/ocx-sdk](https://docs.rs/ocx-sdk).
-The crate is not published yet, so that link is valid from the first release.
-Until then, build the same pages from a checkout:
+To build the same pages from a checkout:
 
 ```sh
 cargo doc --open --all-features

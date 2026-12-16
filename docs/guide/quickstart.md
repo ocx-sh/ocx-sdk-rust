@@ -6,21 +6,18 @@
 Adopt an installed `ocx` binary and run one command from Rust.
 You end with a program that prints the version of your `ocx`.
 
-You need at least Rust 1.88 and `ocx` on your `PATH`.
+You need at least Rust 1.88 and `ocx` 0.7.0 or later on your `PATH`.
 The crate was tested against `ocx` 0.7.0.
 
 ## Create a project
 
-Create a binary crate and add the SDK to it.
-The crate is not on crates.io yet, so depend on it from git:
+Create a binary crate and add the SDK to it:
 
 ```sh
 cargo new first-call
 cd first-call
-cargo add --git https://github.com/ocx-sh/ocx-sdk-rust ocx-sdk
+cargo add ocx-sdk
 ```
-
-From the first release, `cargo add ocx-sdk` replaces the last line.
 
 ## Write the call
 

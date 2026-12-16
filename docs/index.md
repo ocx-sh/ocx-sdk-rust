@@ -10,16 +10,12 @@ error values, retry and an optional download of `ocx` itself.
 
 The crate starts the `ocx` binary as a child process, so a call behaves like
 the same command in a shell.
-It needs at least Rust 1.88 and an installed `ocx`, and it was tested against
-`ocx` 0.7.0.
-
-The crate is not on crates.io yet. Add it from git:
+It needs at least Rust 1.88 and an installed `ocx` 0.7.0 or later.
+It was tested against `ocx` 0.7.0.
 
 ```sh
-cargo add --git https://github.com/ocx-sh/ocx-sdk-rust ocx-sdk
+cargo add ocx-sdk
 ```
-
-From the first release, `cargo add ocx-sdk` works.
 
 ## Where to go next
 
