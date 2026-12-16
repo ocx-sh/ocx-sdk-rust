@@ -1,0 +1,49 @@
+# ocx-baseline: template-owned file — change ocx-sh/conventions, then run task copier:update
+name: Deploy to ocx.sh
+
+# Publishes the site on push to main that touches the site, plus a manual dispatch. No pull_request trigger: PR
+# previews stay as they are, and the `ocx.sh` environment admits main only.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - ocx.toml
+      - ocx.lock
+      - "docs/**"
+      - "src/**"
+      - "CHANGELOG.md"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    environment:
+      name: ocx.sh
+      url: ${{ steps.deploy.outputs.url }}
+    concurrency:
+      group: deploy-site
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup
+        uses: ocx-sh/conventions/.github/actions/setup@78686c9ef554ff479898e2a423c176714ed115ac # v0.3.7
+        with:
+          groups: default,docs
+      - name: Build the site
+        run: task ci:docs
+      - name: Deploy
+        id: deploy
+        uses: ocx-sh/website/.github/actions/deploy@37ada9d815fba073a3cb50e31c8b1af6e43258e5 # v0.7.0
+        with:
+          dist: "site/dist"
+          path: "/integrations/rust/"
+          storage-key: ${{ secrets.BUNNY_STORAGE_KEY }}

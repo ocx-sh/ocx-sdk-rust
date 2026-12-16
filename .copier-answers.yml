@@ -1,0 +1,28 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: v0.3.7
+_src_path: https://github.com/ocx-sh/conventions.git
+bazel: false
+deep_os:
+- ubuntu-latest
+- macos-latest
+- windows-latest
+languages:
+- rust
+maintainers:
+- michael-herwig
+profile: full
+repo_name: ocx-sdk-rust
+repo_owner: ocx-sh
+repo_workflows: false
+site:
+    deploy: true
+    dir: site
+    dist: site/dist
+    path: /integrations/rust
+    paths:
+    - docs/**
+    - src/**
+    - CHANGELOG.md
+submodules: false
+theme_bundle: true
+zizmor_ignore: []
