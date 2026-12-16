@@ -29,7 +29,7 @@ The Rust surface for these clauses:
 - Retry: `retry::run(&policy, || call)` with a `RetryPolicy`. `with_mutating(true)` opts in to retrying mutating commands.
 - Provision: `bootstrap::discover` and `bootstrap::ensure`, behind the `bootstrap` feature.
 
-Rust deviations from the house rust rules are in the repository's own `agent-config/rust-library.md`. They are not part of this contract.
+Rust deviations from the house rust rules are in the repository's own `agentic/rules/rust-library.md`. They are not part of this contract.
 
 ## Python
 
