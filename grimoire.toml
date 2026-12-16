@@ -5,7 +5,6 @@ clients = ["claude", "opencode", "codex"]
 
 [bundles]
 rust-essentials = "ghcr.io/ocx-sh/lore/rust-essentials:latest"
-bazel-essentials = "ghcr.io/ocx-sh/lore/bazel-essentials:latest"
 code-docs-essentials = "ghcr.io/ocx-sh/lore/code-docs-essentials:latest"
 ci-essentials = "ghcr.io/ocx-sh/lore/ci-essentials:latest"
 docs-essentials = "ghcr.io/ocx-sh/lore/docs-essentials:latest"

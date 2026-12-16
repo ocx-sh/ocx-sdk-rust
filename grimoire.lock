@@ -3,25 +3,9 @@ agent = []
 [metadata]
 lock_version = 1
 declaration_hash_version = 1
-declaration_hash = "sha256:c5379a7b8e0d974382a45b8cc4d531b50b31f973656415d22b3b43e9b476933f"
+declaration_hash = "sha256:a6e8646ed1f89bb22a347c24646e1a4241bc4b4e0c00de4a35a09025aebaf7d9"
 generated_by = "grim 0.17.2"
-generated_at = "2026-12-14T23:46:15Z"
-
-[[skill]]
-name = "bazel-adopt"
-pinned = "ghcr.io/ocx-sh/lore/bazel-adopt:latest@sha256:73f16eff8f4a57542fd9ecddb5210801c21a5dcc57ca7bbc594d5ad97059b112"
-bundle = "ghcr.io/ocx-sh/lore/bazel-essentials"
-bundle_tag = "latest"
-
-[[skill]]
-name = "bazel-diagnose"
-pinned = "ghcr.io/ocx-sh/lore/bazel-diagnose:latest@sha256:b21469cb32481105c15610a3c76eda4e1b15b23b2107088f492f06940e12e2a6"
-bundle = "ghcr.io/ocx-sh/lore/bazel-essentials"
-bundle_tag = "latest"
-
-[[skill]]
-name = "bazel-quality-reference"
-pinned = "ghcr.io/ocx-sh/lore/bazel-quality-reference:0@sha256:a81a26ebf40382b4055f2a6f345f1f670303eab95e17d83e8960da52e68949ec"
+generated_at = "2026-12-14T23:46:16Z"
 
 [[skill]]
 name = "ci-diagnose"
@@ -227,17 +211,6 @@ name = "ux-quality-reference"
 id = "./ux-quality-reference:0"
 
 [[rule]]
-name = "bazel-quality"
-pinned = "ghcr.io/ocx-sh/lore/bazel-quality:latest@sha256:b4867790b38ef2e9a4ac61f1b281788f3f93755a4854e799077c750c35f91f1b"
-bundle = "ghcr.io/ocx-sh/lore/bazel-essentials"
-bundle_tag = "latest"
-
-[[rule.requires]]
-kind = "skill"
-name = "bazel-quality-reference"
-id = "./bazel-quality-reference:0"
-
-[[rule]]
 name = "code-docs"
 pinned = "ghcr.io/ocx-sh/lore/code-docs:latest@sha256:8ff5b00d106dfc077892d78a43beeb4c82438aedd4af4f2834368083c1454f13"
 
@@ -319,27 +292,6 @@ bundle_tag = "latest"
 kind = "skill"
 name = "ux-quality-reference"
 id = "./ux-quality-reference:0"
-
-[[bundle]]
-name = "bazel-essentials"
-repo = "ghcr.io/ocx-sh/lore/bazel-essentials"
-tag = "latest"
-pinned = "ghcr.io/ocx-sh/lore/bazel-essentials@sha256:031a99bcab08782e2a8caa9d9fcbbb66da7ad251eb0ef1d22a3be6c5e4207b7a"
-
-[[bundle.member]]
-kind = "skill"
-name = "bazel-adopt"
-id = "ghcr.io/ocx-sh/lore/bazel-adopt:latest"
-
-[[bundle.member]]
-kind = "skill"
-name = "bazel-diagnose"
-id = "ghcr.io/ocx-sh/lore/bazel-diagnose:latest"
-
-[[bundle.member]]
-kind = "rule"
-name = "bazel-quality"
-id = "ghcr.io/ocx-sh/lore/bazel-quality:latest"
 
 [[bundle]]
 name = "ci-essentials"
