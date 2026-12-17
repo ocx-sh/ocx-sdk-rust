@@ -82,6 +82,32 @@ Not every failure comes with a document:
   `TimedOut` names the command.
   Every message names the command or the setting to change.
 
+## See the warnings of a call that succeeded {#stderr}
+
+`ocx` writes warnings to stderr, and the report of a successful call does not
+carry them.
+`Ocx::with_stderr_handler` hands you that text:
+
+```rust-run
+// doc: stderr_handler
+use ocx_sdk::{Error, Ocx};
+
+fn main() -> Result<(), Error> {
+    let ocx = Ocx::discover()?.with_stderr_handler(|command, stderr| {
+        eprintln!("ocx {command}: {}", String::from_utf8_lossy(stderr).trim_end());
+    });
+    println!("ocx {}", ocx.about()?.version);
+    Ok(())
+}
+```
+
+The handler runs once for each `ocx` process that exits after it wrote to
+stderr, whatever the exit code.
+It runs on the calling thread, before the call returns.
+The version check before the first command is such a process too, reported as
+`version`.
+A call that was cancelled, timed out or passed an output limit reports nothing.
+
 ## Retry what is safe {#retry}
 
 `retry::run` calls a closure until it succeeds, fails for good, or spends its

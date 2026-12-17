@@ -28,8 +28,12 @@ mod retry_permanent;
 mod retry_transient;
 #[path = "docs/session_offline.rs"]
 mod session_offline;
+#[path = "docs/session_remove.rs"]
+mod session_remove;
 #[path = "docs/session_secret.rs"]
 mod session_secret;
+#[path = "docs/stderr_handler.rs"]
+mod stderr_handler;
 
 const KEY_LINES: usize = 10;
 

@@ -161,7 +161,8 @@ mod decode {
 mod spawn_cases {
     use super::*;
 
-    fn pairs(value: &Value) -> Vec<(OsString, OsString)> {
+    /// The pairs of one list; a `null` value, which only `caller` may hold, reads as `None`.
+    fn caller(value: &Value) -> Vec<(OsString, Option<OsString>)> {
         value
             .as_array()
             .expect("a list of pairs")
@@ -171,9 +172,16 @@ mod spawn_cases {
                 assert_eq!(pair.len(), 2, "a pair has a key and a value");
                 (
                     OsString::from(pair[0].as_str().expect("a key")),
-                    OsString::from(pair[1].as_str().expect("a value")),
+                    (!pair[1].is_null()).then(|| OsString::from(pair[1].as_str().expect("a value"))),
                 )
             })
+            .collect()
+    }
+
+    fn pairs(value: &Value) -> Vec<(OsString, OsString)> {
+        caller(value)
+            .into_iter()
+            .map(|(key, value)| (key, value.expect("a value")))
             .collect()
     }
 
@@ -187,7 +195,7 @@ mod spawn_cases {
         for case in cases {
             let name = case["name"].as_str().expect("a case name");
             let binary = PathBuf::from(case["binary"].as_str().expect("a binary"));
-            let mut actual = spawn::child_environment(pairs(&case["parent"]), &pairs(&case["caller"]), &binary);
+            let mut actual = spawn::child_environment(pairs(&case["parent"]), &caller(&case["caller"]), &binary);
             let mut expected = pairs(&case["child"]);
             actual.sort();
             expected.sort();

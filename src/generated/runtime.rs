@@ -6,6 +6,7 @@
 
 use std::collections::BTreeSet;
 use std::ffi::OsString;
+use std::panic::AssertUnwindSafe;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
@@ -279,16 +280,23 @@ pub struct Handshake {
     pub contract: ContractVersions,
 }
 
+/// What [`Ocx::with_stderr_handler`] installs.
+///
+/// Asserted unwind safe so that [`Ocx`] stays so: the SDK only calls the handler and keeps no state of its own in it.
+type StderrHandler = Arc<AssertUnwindSafe<Box<dyn Fn(&'static str, &[u8]) + Send + Sync>>>;
+
 /// One `ocx` binary and how to run it.
 #[derive(Clone)]
 pub struct Ocx {
     binary: PathBuf,
     globals: GlobalOptions,
-    environment: Vec<(OsString, OsString)>,
+    /// The caller's variables; one without a value is removed from what the child inherits.
+    environment: Vec<(OsString, Option<OsString>)>,
     /// Names in `environment` whose value `Debug` hides, whatever the name is.
     redacted: BTreeSet<OsString>,
     limits: Limits,
     cancel: Option<CancelToken>,
+    stderr_handler: Option<StderrHandler>,
     handshake: OnceLock<Handshake>,
 }
 
@@ -299,14 +307,12 @@ impl std::fmt::Debug for Ocx {
             .iter()
             .map(|(key, value)| {
                 let secret = self.redacted.contains(key) || key.to_str().is_some_and(env::is_secret);
-                (
-                    key,
-                    if secret {
-                        OsString::from("<redacted>")
-                    } else {
-                        value.clone()
-                    },
-                )
+                let shown = match value {
+                    None => OsString::from("<removed>"),
+                    Some(_) if secret => OsString::from("<redacted>"),
+                    Some(value) => value.clone(),
+                };
+                (key, shown)
             })
             .collect();
         formatter
@@ -340,6 +346,7 @@ impl Ocx {
             redacted: BTreeSet::new(),
             limits: Limits::default(),
             cancel: None,
+            stderr_handler: None,
             handshake: OnceLock::new(),
         })
     }
@@ -361,7 +368,7 @@ impl Ocx {
     /// a secret under any other name.
     #[must_use]
     pub fn with_env(mut self, key: impl Into<OsString>, value: impl Into<OsString>) -> Self {
-        self.set_env(key.into(), value.into(), false);
+        self.set_env(key.into(), Some(value.into()), false);
         self
     }
 
@@ -369,12 +376,23 @@ impl Ocx {
     /// the name is, and the child still gets the real value. A later `with_env` for the same name clears the mark.
     #[must_use]
     pub fn with_secret_env(mut self, key: impl Into<OsString>, value: impl Into<OsString>) -> Self {
-        self.set_env(key.into(), value.into(), true);
+        self.set_env(key.into(), Some(value.into()), true);
+        self
+    }
+
+    /// Removes a variable from what every child inherits, such as a credential of this process that `ocx` must not
+    /// use. The last call for a name wins, so a later [`Ocx::with_env`] sets it again. On Windows the name matches in
+    /// any letter case.
+    ///
+    /// `OCX_BINARY_PIN` cannot be removed: every child gets the path of the binary this client runs.
+    #[must_use]
+    pub fn without_env(mut self, key: impl Into<OsString>) -> Self {
+        self.set_env(key.into(), None, false);
         self
     }
 
     /// One entry per name: the last write wins, value and mark together.
-    fn set_env(&mut self, key: OsString, value: OsString, secret: bool) {
+    fn set_env(&mut self, key: OsString, value: Option<OsString>, secret: bool) {
         self.environment.retain(|(existing, _)| *existing != key);
         if secret {
             self.redacted.insert(key.clone());
@@ -401,6 +419,19 @@ impl Ocx {
     #[must_use]
     pub fn with_cancel(mut self, cancel: CancelToken) -> Self {
         self.cancel = Some(cancel);
+        self
+    }
+
+    /// Calls `handler` with the command's words and everything it wrote to stderr, once for each process that exits
+    /// after writing some, whatever its exit code. This is how to see the warnings of a command that succeeded: its
+    /// report does not carry them.
+    ///
+    /// The handler runs on the calling thread, before the call returns. The version check before the first command is
+    /// a process too, reported as `version`. A call that was cancelled, timed out or passed an output limit reports
+    /// nothing. The bytes are the child's own, so treat them like any log: nothing in them is redacted.
+    #[must_use]
+    pub fn with_stderr_handler(mut self, handler: impl Fn(&'static str, &[u8]) + Send + Sync + 'static) -> Self {
+        self.stderr_handler = Some(Arc::new(AssertUnwindSafe(Box::new(handler))));
         self
     }
 
@@ -504,6 +535,11 @@ impl Ocx {
             self.cancel.as_ref(),
             passthrough,
         )?;
+        if let Some(handler) = &self.stderr_handler
+            && !output.stderr.is_empty()
+        {
+            handler(command, &output.stderr);
+        }
         let Some(status) = output.status else {
             return Err(Error::Exited {
                 status: None,

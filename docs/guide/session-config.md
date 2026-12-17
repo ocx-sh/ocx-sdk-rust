@@ -50,6 +50,30 @@ Two details of order matter:
 
 `apply` takes `&self`, so one session configures many `Ocx` handles.
 
+## Remove an inherited variable {#remove}
+
+The child inherits every variable of your process, credentials included.
+`Ocx::without_env` removes one, so `ocx` never sees it:
+
+```rust-run
+// doc: session_remove
+use ocx_sdk::env::{OCX_IDENTITY_TOKEN, OCX_KEY_PASSWORD};
+use ocx_sdk::{Error, Ocx};
+
+fn main() -> Result<(), Error> {
+    let ocx = Ocx::discover()?
+        .without_env(OCX_IDENTITY_TOKEN.as_str())
+        .without_env(OCX_KEY_PASSWORD.as_str());
+    println!("ocx {}", ocx.about()?.version);
+    Ok(())
+}
+```
+
+The last call for a name wins.
+A later `with_env`, or a session that sets the name, puts the variable back.
+`OCX_BINARY_PIN` cannot be removed, because every child gets the path of the
+binary the `Ocx` runs.
+
 ## Name a per-registry variable {#registry}
 
 Some variables carry a placeholder, such as `OCX_AUTH_{REGISTRY}_TOKEN`.
@@ -96,6 +120,8 @@ Redaction covers `Debug` only.
 A secret that the child itself prints on stderr is not scrubbed from the
 `stderr` of `Error::Exited`.
 Do not log that field for a command that may echo its environment.
+The same holds for the bytes a
+[stderr handler](errors-and-retry.md#stderr) receives.
 
 ## Combine with bootstrap {#bootstrap}
 
