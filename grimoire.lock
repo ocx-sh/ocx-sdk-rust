@@ -3,9 +3,9 @@ agent = []
 [metadata]
 lock_version = 1
 declaration_hash_version = 1
-declaration_hash = "sha256:8ce42dbc3ac3ea7efa610cac3f6de331bf162e4b1f722f6ac5c952a4a26c1f31"
+declaration_hash = "sha256:f80c18f0bd48b5239b154a745a2254922507c9ec998447e492b243910d08d181"
 generated_by = "grim 0.17.0"
-generated_at = "2026-12-16T22:43:56Z"
+generated_at = "2026-12-17T21:30:18Z"
 
 [[skill]]
 name = "ci-diagnose"
@@ -156,6 +156,10 @@ name = "cli-json-reference"
 id = "./cli-json-reference:0"
 
 [[skill]]
+name = "ocx-sdk-reference"
+pinned = "ghcr.io/ocx-sh/lore/ocx-sdk-reference:0@sha256:68cc43e9071fa6f15ada14b666c4c0af97f3d7ecc4d3056bc07a5efa2bda2281"
+
+[[skill]]
 name = "ocx-theme-components"
 pinned = "ghcr.io/ocx-sh/lore/ocx-theme-components:latest@sha256:3e0d28c974027feb10a361b292d87a170ffe7186011900dc03f0d3bf5f4c3c3f"
 bundle = "ghcr.io/ocx-sh/lore/ocx-theme"
@@ -198,11 +202,6 @@ pinned = "ghcr.io/ocx-sh/lore/rust-cargo-reference:0@sha256:bfb998874d2c8b10cd6d
 [[skill]]
 name = "rust-quality-reference"
 pinned = "ghcr.io/ocx-sh/lore/rust-quality-reference:0@sha256:67286b402c21cc73568359e23e004270bb7a572a3ed6b6a3e66682e129a4bd7f"
-
-[[skill]]
-name = "sdk-family-reference"
-path = "./lore/skills/sdk-family-reference"
-hash = "sha256:be065da9f22ad31235146b3aa4bc4b6fa75cce6f7b4507b48abbd2a7883e302e"
 
 [[skill]]
 name = "ux-agent-interfaces"
@@ -302,6 +301,17 @@ name = "gitlab-ci-quality-reference"
 id = "./gitlab-ci-quality-reference:0"
 
 [[rule]]
+name = "ocx-sdk"
+pinned = "ghcr.io/ocx-sh/lore/ocx-sdk:latest@sha256:bed3a834a2839f7db557d68dd70def27fd3a442adadc6d7b55bb8db4f91d5247"
+bundle = "ghcr.io/ocx-sh/lore/ocx-sdk-essentials"
+bundle_tag = "latest"
+
+[[rule.requires]]
+kind = "skill"
+name = "ocx-sdk-reference"
+id = "./ocx-sdk-reference:0"
+
+[[rule]]
 name = "rust-cargo"
 pinned = "ghcr.io/ocx-sh/lore/rust-cargo:latest@sha256:67fcb8d0365c8bb0dd95da2a3b7acfb3d2c72b9823a9f363f9d4264376e9038b"
 bundle = "ghcr.io/ocx-sh/lore/rust-essentials"
@@ -327,11 +337,6 @@ bundle_tag = "latest"
 kind = "skill"
 name = "rust-quality-reference"
 id = "./rust-quality-reference:0"
-
-[[rule]]
-name = "sdk-family"
-path = "./agentic/rules/sdk-family.md"
-hash = "sha256:cd25e701e83f3d119309b78baaddcf64d06b77a378fd6a1291f6d17d06b9cc84"
 
 [[rule]]
 name = "ux-quality"
@@ -426,6 +431,17 @@ id = "ghcr.io/ocx-sh/lore/docs-review:latest"
 kind = "rule"
 name = "docs-quality"
 id = "ghcr.io/ocx-sh/lore/docs-quality:latest"
+
+[[bundle]]
+name = "ocx-sdk-essentials"
+repo = "ghcr.io/ocx-sh/lore/ocx-sdk-essentials"
+tag = "latest"
+pinned = "ghcr.io/ocx-sh/lore/ocx-sdk-essentials@sha256:358954a7e335dd1368669fce888e3203ead931f694662e82c83abaaf716f873e"
+
+[[bundle.member]]
+kind = "rule"
+name = "ocx-sdk"
+id = "ghcr.io/ocx-sh/lore/ocx-sdk:latest"
 
 [[bundle]]
 name = "ocx-theme"

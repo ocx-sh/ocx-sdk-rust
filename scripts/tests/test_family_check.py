@@ -80,42 +80,5 @@ class Deps(unittest.TestCase):
         )
 
 
-class RuleSync(unittest.TestCase):
-    def tree(self, lore=None, installed=None, manifest=""):
-        tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(tmp.cleanup)
-        root = Path(tmp.name)
-        for rel, text in (("lore/rules/sdk-family.md", lore), ("agentic/rules/sdk-family.md", installed), ("grimoire.toml", manifest)):
-            if text is not None:
-                (root / rel).parent.mkdir(parents=True, exist_ok=True)
-                (root / rel).write_text(text)
-        return root
-
-    def test_filtered_copy_is_green(self):
-        root = self.tree("a\nmetadata:\n  grim.requires: x\nb\n", "a\nb\n")
-        self.assertEqual(family_check.check_rule_sync(root), ([], None))
-
-    def test_drift_is_red_with_first_differing_line(self):
-        root = self.tree("a\nb\n", "a\nc\n")
-        findings, _ = family_check.check_rule_sync(root)
-        self.assertEqual(len(findings), 1)
-        self.assertIn("agentic/rules/sdk-family.md:2:", findings[0])
-
-    def test_missing_copy_with_path_source_is_red(self):
-        root = self.tree("a\n", None, '[rules]\nsdk-family = { path = "lore/rules/sdk-family.md" }\n')
-        findings, _ = family_check.check_rule_sync(root)
-        self.assertEqual(len(findings), 1)
-        self.assertIn("agentic/rules/sdk-family.md: missing", findings[0])
-
-    def test_missing_copy_without_path_source_is_skipped(self):
-        root = self.tree("a\n", None, "[rules]\n")
-        findings, skip = family_check.check_rule_sync(root)
-        self.assertEqual(findings, [])
-        self.assertTrue(skip)
-
-    def test_absent_lore_is_skipped(self):
-        self.assertTrue(family_check.check_rule_sync(self.tree())[1])
-
-
 if __name__ == "__main__":
     unittest.main()

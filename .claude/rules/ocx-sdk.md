@@ -4,7 +4,7 @@ keywords: sdk,ocx,wrapper,generated-code,conformance,corpus,spawn,retry,bootstra
 license: Apache-2.0
 repository: https://github.com/ocx-sh/grimoire-lore
 metadata:
-  grim.requires.skills.sdk-family-reference: "./sdk-family-reference:0"
+  grim.requires.skills.ocx-sdk-reference: "./ocx-sdk-reference:0"
 ---
 
 # SDK family contract
@@ -16,7 +16,7 @@ heuristic` and states what a reviewer looks for.
 
 This rule has no `paths:` and loads on every turn. An SDK change can land in any
 file, so no glob fits. The rule therefore stays short. Rationale, per-language
-notes and exact commands live in the `sdk-family-reference` skill this rule
+notes and exact commands live in the `ocx-sdk-reference` skill this rule
 requires. Load it before you change a clause or add a check.
 
 Contents: [Non-negotiables](#non-negotiables) · [The gate](#the-gate) ·
@@ -58,7 +58,7 @@ rule. It does not drop the clause.
 ## Where the depth is
 
 Read the file for the work you are about to do. Depth files and check commands
-ship in the `sdk-family-reference` skill this rule requires.
+ship in the `ocx-sdk-reference` skill this rule requires.
 
 | Doing | Read |
 |---|---|
