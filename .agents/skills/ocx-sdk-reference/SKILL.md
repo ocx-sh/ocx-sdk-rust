@@ -1,15 +1,15 @@
 ---
-name: sdk-family-reference
-description: Depth files behind the sdk-family rule, loaded on demand. Use when the sdk-family rule routes you to a depth file, when a task cites an SDK-<AREA>-NN rule ID the index only summarises, or when you add or wire a check for an SDK clause.
+name: ocx-sdk-reference
+description: Depth files behind the ocx-sdk rule, loaded on demand. Use when the ocx-sdk rule routes you to a depth file, when a task cites an SDK-<AREA>-NN rule ID the index only summarises, or when you add or wire a check for an SDK clause.
 license: Apache-2.0
 metadata:
   keywords: sdk,ocx,family-contract,conformance,generated-code,retry,provision,reference
-  summary: Depth files behind the sdk-family rule
+  summary: Depth files behind the ocx-sdk rule
 ---
 
-# sdk-family-reference
+# ocx-sdk-reference
 
-Depth for the `sdk-family` rule, installed with it. The rule index says which file fits the task. Read that one file and not the whole set.
+Depth for the `ocx-sdk` rule, installed with it. The rule index says which file fits the task. Read that one file and not the whole set.
 
 | File | Holds |
 |---|---|

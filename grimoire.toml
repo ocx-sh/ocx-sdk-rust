@@ -10,10 +10,7 @@ ci-essentials = "ghcr.io/ocx-sh/lore/ci-essentials:latest"
 docs-essentials = "ghcr.io/ocx-sh/lore/docs-essentials:latest"
 ux-essentials = "ghcr.io/ocx-sh/lore/ux-essentials:latest"
 ocx-theme = "ghcr.io/ocx-sh/lore/ocx-theme:latest"
-
-[skills]
-sdk-family-reference = "./lore/skills/sdk-family-reference"
+ocx-sdk-essentials = "ghcr.io/ocx-sh/lore/ocx-sdk-essentials:latest"
 
 [rules]
 rust-library = "./agentic/rules/rust-library.md"
-sdk-family = "./agentic/rules/sdk-family.md"
