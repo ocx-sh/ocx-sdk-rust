@@ -1,9 +1,9 @@
 [metadata]
 lock_version = 4
 declaration_hash_version = 1
-declaration_hash = "sha256:b2f385d52fc6b0e640c4bc1c87ee345801c417325d179546f9c9ebac24134538"
+declaration_hash = "sha256:fefa1353a7e94cc541d1fbdba8c43de7ef50948b55c9df368eb716c35763faad"
 generated_by = "ocx 0.6.8"
-generated_at = "2026-12-15T20:05:30Z"
+generated_at = "2026-12-17T19:41:56Z"
 
 [[tool]]
 name = "task"
@@ -118,14 +118,14 @@ declared = "ocx.sh/prek/prek:0.5.5"
 name = "sdkgen"
 group = "lint"
 repository = "ghcr.io/ocx-sh/ocx/sdkgen"
-declared = "ghcr.io/ocx-sh/ocx/sdkgen:0.7.0-canary_20261215193821"
+declared = "ghcr.io/ocx-sh/ocx/sdkgen:0.7.0-canary_20261217191837"
 
 [tool.platforms]
-"darwin/amd64" = "sha256:a46c7c76aa470bb3572d1c7ea3edc2402cf7929c07858eaa40733ce8090b5cbd"
-"darwin/arm64" = "sha256:f38b3337b9f6d398ccfe485005ca6c57d1abc582bea4fb27ee8eb7d89bfe646a"
-"linux/amd64" = "sha256:ae75833413796467166fab6e38ebfa0e0826c746d93bcbafa89b67fdb450c4a9"
-"linux/arm64" = "sha256:149ec50e0f04af62c9e5bac8e1225b5c19d8f876e3106837c7e07af8918eca9f"
-"windows/amd64" = "sha256:5ce48e3e31334de442c5eb08cab3635ccb0bfc36410f80bccf6c786ef17697b3"
+"darwin/amd64" = "sha256:e7689ad938e9f38a97534ecac9e6947d13bc50522e41c2af080a961d6369e389"
+"darwin/arm64" = "sha256:1cdb8cf29d3b95a1bdc2b98aa8bd1bd81e293cca3c0e1efabc603e1e691a5eab"
+"linux/amd64" = "sha256:7cf23d26c65c3856ac00b529e79fd0e0fbcd486dda1b60a2ef59a70c0153d2c6"
+"linux/arm64" = "sha256:c9029248125943b1aa14272ff7f2abf440054a3343f2492b4aece3119d085b34"
+"windows/amd64" = "sha256:09a17c9064d89086691c1397cf00459fec6ef3e9c19764eb57f28c6684caa738"
 
 [[tool]]
 name = "uv"

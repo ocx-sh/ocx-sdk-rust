@@ -1,5 +1,5 @@
-commit: 412e9c5cc755461230b1489a9caa220bca8fee29
-generator: ghcr.io/ocx-sh/ocx/sdkgen:0.7.0-canary_20261215193821@sha256:30f1c9bf4f6a84d5bc7b964304636d1f29ee79c7493f9480dde34dc9702d17ae
+commit: ed31c216211b7c622c5f22ea5a46c0091e51788b
+generator: ghcr.io/ocx-sh/ocx/sdkgen:0.7.0-canary_20261217191837@sha256:ee4496ba6939bbd23978c69bdb416567e18941304e94bf838e5564d7120fed34
 repo: https://github.com/ocx-sh/ocx
 source: crates/ocx_schema/contract/conformance
 format: <sha256>  <path relative to this directory>
@@ -54,7 +54,7 @@ af3f80d894734f518d6fda2eb5703c34b75949b87020ee5d83547eb82dfc9efd  captured_statu
 9bd6fe3317ddb125a4d1ae77eda9b15009d5a4351e856b478f74a37b7d5b71e7  captured_version_verbose/expect.json
 08d763e871758e0815637afc80dbd7648407df522c19a2728aca35c52f733ae1  captured_version_verbose/instance.json
 b84f0d4f5260e19fc97397fe19756518e4c0028213cc456f755c512103ed4661  README.md
-27a954db656a35ee07581c82f10326e79e4a2f4f620cfc78676a8212e0638ea7  spawn/cases.json
+0cfcd9a77889b8c375ad8ff7eac1a90a4909f4a9e3d2bdaab65e94628eae3a7f  spawn/cases.json
 9c0dc9eafd01ea75069fb86d7ac2e82bf53c000004f4bf9de5581b2f3410bfd6  synthetic_error_without_detail/expect.json
 0d20d8cc9c13d2f9cb53a413b3dbd91a113f80965ec19bd70ded05fbc2023997  synthetic_error_without_detail/instance.json
 ec53d5548645e8f2d12788862c67f077f2cfe409cbf1758d87ae64d7ad1cba61  synthetic_index_list_no_match/expect.json

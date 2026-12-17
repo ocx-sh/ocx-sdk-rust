@@ -50,7 +50,7 @@ rcgen = { version = "0.14", default-features = false, features = ["crypto", "pem
 [package.metadata.ocx-sdk]
 # S0: the generator package `src/generated/` was produced from: the ocx.toml `sdkgen` tag and the
 # digest of its image index, which holds every platform ocx.lock lists.
-sdkgen = "ghcr.io/ocx-sh/ocx/sdkgen:0.7.0-canary_20261215193821@sha256:30f1c9bf4f6a84d5bc7b964304636d1f29ee79c7493f9480dde34dc9702d17ae"
+sdkgen = "ghcr.io/ocx-sh/ocx/sdkgen:0.7.0-canary_20261217191837@sha256:ee4496ba6939bbd23978c69bdb416567e18941304e94bf838e5564d7120fed34"
 minimum-ocx = "0.7.0"
 tested-ocx = "0.7.0"
 
