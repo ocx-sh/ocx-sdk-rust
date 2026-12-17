@@ -7,6 +7,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2026-12-17
+
+### Added
+
+- `Ocx::without_env` removes an inherited variable, such as a credential, from the environment of every child *(sdk)*
+- `Ocx::with_stderr_handler` hands over what a command wrote to stderr, also when it succeeded *(sdk)*
+
 ## [0.1.0] - 2026-12-16
 
 ### Added
@@ -18,4 +25,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `bootstrap` feature: `bootstrap::discover` and `bootstrap::ensure` find an `ocx` binary or download and verify one *(bootstrap)*
 - Documentation site with a quickstart, how-to guides, a reference, a concepts page and troubleshooting pages *(docs)*
 
+[0.1.1]: https://github.com/ocx-sh/ocx-sdk-rust/compare/v0.1.0..v0.1.1
 [0.1.0]: https://github.com/ocx-sh/ocx-sdk-rust/tree/v0.1.0
