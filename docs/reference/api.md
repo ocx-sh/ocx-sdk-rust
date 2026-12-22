@@ -31,11 +31,8 @@ The hand-written types are not re-exported at the root, so callers write
 - License: Apache-2.0 (`license`)
 - Minimum `ocx`: 0.7.0, a record in `[package.metadata.ocx-sdk]`
   `minimum-ocx`. It is the support floor this crate is tested against.
-- Oldest contract release: 0.6.4, the constant `contract::MINIMUM_OCX`. It is
-  the oldest `ocx` that publishes the contract at all, and the number the
-  `Unsupported` error prints. A binary between 0.6.4 and 0.7.0 passes that
-  first check, and the handshake then judges it command by command by the
-  contract map. Use 0.7.0 or later.
+  The constant `contract::MINIMUM_OCX` holds the same number, and the
+  `Unsupported` error prints it.
 - Tested `ocx`: 0.7.0 (`[package.metadata.ocx-sdk]` `tested-ocx`)
 
 The default build has two runtime dependencies: `serde` and `serde_json`.
@@ -50,7 +47,7 @@ Off by default.
 
 ```toml
 [dependencies]
-ocx-sdk = { version = "0.1", features = ["bootstrap"] }
+ocx-sdk = { version = "0.2", features = ["bootstrap"] }
 ```
 
 - Default: off
@@ -148,9 +145,9 @@ digest, the binary digest and the URL.
 - A deprecated API stays for at least one minor release before removal.
 - Raising the minimum Rust version is a minor release and appears in the
   changelog.
-- `Error`, `Outcome`, the argument structs, the report types and the
-  `bootstrap` enums are `#[non_exhaustive]`, so a new variant or field is not a
-  break.
+- `Error`, `Outcome`, the argument structs, the `*Choice` enums their setters
+  take, the report types and the `bootstrap` enums are `#[non_exhaustive]`, so a
+  new variant or field is not a break.
 - `Unknowns` and `contract::Decoded` are sealed: you call them and cannot
   implement them, so they may gain methods.
 

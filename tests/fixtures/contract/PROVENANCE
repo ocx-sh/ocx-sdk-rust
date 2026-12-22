@@ -1,8 +1,8 @@
-commit: ed31c216211b7c622c5f22ea5a46c0091e51788b
-generator: ghcr.io/ocx-sh/ocx/sdkgen:0.7.0-canary_20261217191837@sha256:ee4496ba6939bbd23978c69bdb416567e18941304e94bf838e5564d7120fed34
+commit: 3f0fa3686b8a341321dfe00ba2c8d3bef4a8c921
+generator: ghcr.io/ocx-sh/ocx/sdkgen:0.7.0-canary_20261222000357@sha256:262bef29a65d1d81ee96987ff67f970b421fde696c99a7cab7aed100468fab5d
 repo: https://github.com/ocx-sh/ocx
 source: crates/ocx_schema/tests/golden/{reports,errors,cli}.json
 format: <sha256>  <path relative to this directory>
-0543bb8bc774de9b651bdb3e2a6800a6635e72e2951f11a00cbbf54f4241876e  cli.json
+71956ba465652ee262b77a27107a85ced4842a6a59f6f1cbb5ee8f80bcb2ce3f  cli.json
 a04402e6d62db72ac68148b91a09cb4478bfac5eb970157bbf688d7ca3e32b7c  errors.json
 90b6900495ba4e1cb0b2d238cfcb1755b0fb2b478df3f1fb80064f4ebb587125  reports.json

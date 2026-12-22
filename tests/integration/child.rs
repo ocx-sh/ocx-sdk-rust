@@ -165,7 +165,7 @@ fn a_stdin_secret_never_reaches_argv() {
                 .with_username("sdk-test")
                 .with_password_stdin(Secret::new(PASSWORD))
                 .with_allow_insecure_store(true)
-                .with_no_probe(true)
+                .with_probe(false)
                 .with_registry(registry()),
         )
         .expect("the login stores the credentials");
@@ -175,6 +175,7 @@ fn a_stdin_secret_never_reaches_argv() {
         .find(|line| line.contains("[login]"))
         .expect(&log);
     assert!(invocation.contains("[--password-stdin]"), "{invocation}");
+    assert!(invocation.contains("[--no-probe]"), "{invocation}");
     assert!(!invocation.contains(PASSWORD), "{invocation}");
     assert!(lines(&log, "STDIN").iter().any(|line| line.contains(PASSWORD)), "{log}");
 }

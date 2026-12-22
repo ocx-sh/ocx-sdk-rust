@@ -5,8 +5,9 @@
 //! - A passing snippet with `#![deny(unreachable_patterns)]` lists every current variant of an enum and then `_`. It
 //!   compiles while the enum is `#[non_exhaustive]`, so a new variant is not a break. Remove the attribute and the
 //!   `_` arm turns unreachable, which the lint denies: the snippet fails for exactly that reason.
-//! - A `compile_fail,E….` snippet is a privacy case: a name, a method, a literal or an impl the crate does not
-//!   offer. Stable rustdoc checks only that the snippet does not compile; nightly also checks the named error code.
+//! - A `compile_fail,E….` snippet is a privacy case, a name, a method, a literal or an impl the crate does not
+//!   offer, or a type case, a value a setter refuses. Stable rustdoc checks only that the snippet does not compile;
+//!   nightly also checks the named error code.
 //!   `scripts/compile_fail_check.py` (task `rust:compile-fail`) compiles each one on stable and fails unless every
 //!   error it reports carries the pinned code, so a snippet needs exactly one error.
 
@@ -272,13 +273,24 @@ struct CalledArgsPush;
 #[cfg(doctest)]
 struct CalledGlobalOptionsPush;
 
+// Failing snippet: a string where a setter takes a generated enum.
+
+/// A flag with a closed value set takes its generated enum, so a misspelled value does not compile.
+///
+/// ```compile_fail,E0308
+/// use ocx_sdk::EnvArgs;
+/// let _ = EnvArgs::new().with_lazy_mode("nevr");
+/// ```
+#[cfg(doctest)]
+struct ChoiceSetterTakesNoString;
+
 // Failing snippets: literals a caller cannot write, so a new field is not a break.
 
 /// No struct literal of an argument struct, so a new optional argument is not a break.
 ///
 /// ```compile_fail,E0451
 /// use ocx_sdk::PackagePullArgs;
-/// let _ = PackagePullArgs { platform: None, verify: false, no_verify: false, packages: vec![] };
+/// let _ = PackagePullArgs { platform: None, verify: None, packages: vec![] };
 /// ```
 #[cfg(doctest)]
 struct ArgumentStructLiteral;

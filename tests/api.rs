@@ -12,15 +12,18 @@ use std::path::Path;
 use std::time::Duration;
 
 use ocx_sdk::env::{self, EnvName, EnvPattern};
-use ocx_sdk::{CancelToken, EnvArgs, Error, GlobalOptions, Limits, Ocx, PackagePullArgs, VersionArgs, contract};
+use ocx_sdk::{
+    CancelToken, CiChoice, EnvArgs, Error, GlobalOptions, LazyModeChoice, Limits, Ocx, PackagePullArgs, VersionArgs,
+    contract,
+};
 
 #[test]
 fn required_arguments_go_into_new_and_optional_ones_into_setters() {
     let args = PackagePullArgs::new(["cmake:3.28", "ninja:1.12"])
         .with_platform("linux/amd64")
-        .with_no_verify(true);
+        .with_verify(false);
     let same = PackagePullArgs::new(vec!["cmake:3.28".to_owned(), "ninja:1.12".to_owned()])
-        .with_no_verify(true)
+        .with_verify(false)
         .with_platform("linux/amd64");
     // Setters commute and the value compares: argument structs derive `PartialEq`.
     assert_eq!(args, same);
@@ -41,6 +44,28 @@ fn a_list_argument_takes_any_iterator_of_strings() {
         .with_env(vec!["CI=1".to_owned()]);
     assert_eq!(from_array, from_vec);
     assert_ne!(from_array, EnvArgs::new().with_groups(["lint"]));
+}
+
+#[test]
+fn a_flag_pair_a_choice_and_a_bare_flag_are_typed_setters() {
+    // A pair is one optional boolean: unset, `--verify` and `--no-verify` are three different values.
+    let unset = PackagePullArgs::new(["cmake:3.28"]);
+    let on = unset.clone().with_verify(true);
+    let off = unset.clone().with_verify(false);
+    assert_ne!(unset, on);
+    assert_ne!(unset, off);
+    assert_ne!(on, off);
+
+    let lazy = EnvArgs::new().with_lazy_mode(LazyModeChoice::Never);
+    assert_ne!(lazy, EnvArgs::new().with_lazy_mode(LazyModeChoice::Always));
+
+    // `--ci` alone differs from no `--ci`, and the last call wins.
+    let bare = EnvArgs::new().with_ci_bare();
+    let github = EnvArgs::new().with_ci(CiChoice::Github);
+    assert_ne!(bare, EnvArgs::new());
+    assert_ne!(bare, github);
+    assert_eq!(bare.clone().with_ci(CiChoice::Github), github);
+    assert_eq!(github.with_ci_bare(), bare);
 }
 
 #[test]
@@ -102,6 +127,7 @@ fn enums(file: &str) -> Vec<(String, bool)> {
 fn every_public_enum_is_non_exhaustive() {
     let mut all = Vec::new();
     for file in [
+        "generated/commands.rs",
         "generated/types.rs",
         "generated/runtime.rs",
         "bootstrap/error.rs",
