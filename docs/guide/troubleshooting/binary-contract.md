@@ -21,13 +21,12 @@ The message reads:
 
 It comes from `Error::Unsupported`.
 
-This issue occurs when the binary reports a version below `<minimum>`, the
-oldest `ocx` release that publishes the machine contract at all.
-That number is `contract::MINIMUM_OCX`, 0.6.4.
-It is below the release this crate is tested against, which is 0.7.0 and
-is the `minimum-ocx` of the [API reference](../../reference/api.md#facts).
-A binary between the two passes this first check, and the contract map then
-judges it command by command.
+This issue occurs when the answer of `ocx version` carries no machine contract.
+The crate checks the contract, not the release number.
+A binary with another contract version, such as `ocx` 0.6.8, fails with [is at
+contract version](#contract-mismatch) instead.
+`<minimum>` is `contract::MINIMUM_OCX`, 0.7.0, which is also the `minimum-ocx`
+of the [API reference](../../reference/api.md#facts).
 
 Use `ocx` 0.7.0 or later.
 

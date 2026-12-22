@@ -1,6 +1,6 @@
 [package]
 name = "ocx-sdk"
-version = "0.1.1"
+version = "0.2.0"
 edition = "2024"
 # Floor: the generated code uses edition-2024 let-chains (stable in 1.88). The `--all-features` dependency set
 # (sha2 0.11, zip 9.7) also needs 1.88.
@@ -50,7 +50,7 @@ rcgen = { version = "0.14", default-features = false, features = ["crypto", "pem
 [package.metadata.ocx-sdk]
 # S0: the generator package `src/generated/` was produced from: the ocx.toml `sdkgen` tag and the
 # digest of its image index, which holds every platform ocx.lock lists.
-sdkgen = "ghcr.io/ocx-sh/ocx/sdkgen:0.7.0-canary_20261217191837@sha256:ee4496ba6939bbd23978c69bdb416567e18941304e94bf838e5564d7120fed34"
+sdkgen = "ghcr.io/ocx-sh/ocx/sdkgen:0.7.0-canary_20261222000357@sha256:262bef29a65d1d81ee96987ff67f970b421fde696c99a7cab7aed100468fab5d"
 minimum-ocx = "0.7.0"
 tested-ocx = "0.7.0"
 
