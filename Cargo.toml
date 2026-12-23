@@ -63,7 +63,7 @@ doc-scrape-examples = true
 [package.metadata.ocx-sdk]
 # S0: the generator package `src/generated/` was produced from: the ocx.toml `sdkgen` tag and the
 # digest of its image index, which holds every platform ocx.lock lists.
-sdkgen = "ghcr.io/ocx-sh/ocx/sdkgen:0.7.0-canary_20261222000357@sha256:262bef29a65d1d81ee96987ff67f970b421fde696c99a7cab7aed100468fab5d"
+sdkgen = "ghcr.io/ocx-sh/ocx/sdkgen:0.7.0-canary_20261223143029@sha256:90161dee4a3451f92cc6798a44ba95a6f88f5b21848f862608c6801ca6ba4608"
 minimum-ocx = "0.7.0"
 tested-ocx = "0.7.0"
 
