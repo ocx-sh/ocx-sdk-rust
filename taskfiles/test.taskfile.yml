@@ -55,7 +55,7 @@ tasks:
       - "{{.PYTHON}} scripts/nextest_run.py bootstrap integration -E 'binary(bootstrap)'"
 
   docs:
-    desc: Docs fences bound to compiled examples (the examples that need a binary run under task test:integration)
+    desc: Docs fences bound to examples/, and the programs that need no binary (the others run under task test:integration)
     cmds:
       - "{{.PYTHON}} scripts/nextest_run.py docs default -E 'binary(docs)'"
 

@@ -2,7 +2,7 @@
 """Run the docs-quality example binding (DOC-EX-01, DOC-EX-02) over `.rs` test files.
 
 The installed `doc_examples.py` reads a binding key from the first ten lines of each file whose suffix is a row of
-its RUNNERS table. This wrapper adds the `.rs` row, so `// doc: <slug>` in `tests/docs/<slug>.rs` counts. It is a
+its RUNNERS table. This wrapper adds the `.rs` row, so `// doc: <slug>` in `examples/<slug>.rs` counts. It is a
 wrapper because `grim install` overwrites an edit to the installed script. Compiling and running the modules is
 `cargo nextest run --test docs`, so `--harness` is refused here.
 """

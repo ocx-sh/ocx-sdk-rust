@@ -1,9 +1,13 @@
 /integrations/rust/
 /integrations/rust/concepts/layers/
+/integrations/rust/guide/arguments/
 /integrations/rust/guide/bootstrap/
 /integrations/rust/guide/errors-and-retry/
+/integrations/rust/guide/projects/
+/integrations/rust/guide/publish/
 /integrations/rust/guide/quickstart/
 /integrations/rust/guide/reproducible-ci/
+/integrations/rust/guide/run-a-tool/
 /integrations/rust/guide/session-config/
 /integrations/rust/guide/troubleshooting/
 /integrations/rust/guide/troubleshooting/binary-contract/
@@ -15,4 +19,5 @@
 /integrations/rust/guide/troubleshooting/failed-call/
 /integrations/rust/guide/troubleshooting/find-ocx/
 /integrations/rust/guide/troubleshooting/stopped-call/
+/integrations/rust/guide/upgrade/
 /integrations/rust/reference/api/

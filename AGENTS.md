@@ -40,6 +40,7 @@ Quick unit run without the gate: `ocx exec -- task test:unit`.
 
 - `src/` holds the hand-written crate: `lib.rs`, `session.rs`, `retry.rs` and `bootstrap/`.
 - `src/generated/` holds code emitted by `sdkgen`. Never edit it by hand. Change the `ocx` contract or the generator, then run `task sdkgen:check`.
+- `examples/` holds the programs the docs show, one file per `// doc: <slug>` key. `tests/docs.rs` runs each one and compares it with its page.
 - `tests/` holds the integration tests: `integration.rs`, `bootstrap*.rs`, `docs.rs`, with `fixtures/`, `support/` and `conformance/`. Unit tests sit beside the code, and `src/conformance_tests.rs` holds the conformance cases.
 - `docs/` is the documentation site source (`concepts/`, `guide/`, `reference/`).
 - `agentic/rules/` holds repo-local agent rules, the path sources in `grimoire.toml`. `rust-library.md` lists where this library deviates from the house Rust rules.
