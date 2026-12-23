@@ -30,6 +30,11 @@ fn main() -> Result<(), Error> {
 }
 ```
 
+<!-- output: session_offline -->
+```text
+ocx 0.7.0
+```
+
 `OCX_OFFLINE` stops all network access.
 `OCX_FROZEN` keeps tag resolution on the local index and never fetches an
 unknown tag.
@@ -69,6 +74,11 @@ fn main() -> Result<(), Error> {
 }
 ```
 
+<!-- output: session_remove -->
+```text
+ocx 0.7.0
+```
+
 The last call for a name wins.
 A later `with_env`, or a session that sets the name, puts the variable back.
 `OCX_BINARY_PIN` cannot be removed, because every child gets the path of the
@@ -106,6 +116,11 @@ fn main() {
     assert!(!shown.contains("example-token-value"));
     println!("{shown}");
 }
+```
+
+<!-- output: session_secret -->
+```text
+[("OCX_OFFLINE", "0"), ("OCX_AUTH_registry_example_com_TOKEN", "<redacted>")]
 ```
 
 The output shows the names, and `<redacted>` in place of the token.

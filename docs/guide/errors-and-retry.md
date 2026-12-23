@@ -43,10 +43,17 @@ fn main() -> Result<(), Error> {
 }
 ```
 
+<!-- output: errors_branch -->
+```text
+command: package pull
+exit code: 81
+category: permission_denied
+pin a digest or go online
+retryable: false
+```
+
 This call fails on purpose.
 An offline `ocx` refuses to resolve a tag that no digest pins.
-The program prints exit code 81, category `permission_denied` and
-`retryable: false`.
 
 The document carries four values to branch on:
 
@@ -101,6 +108,11 @@ fn main() -> Result<(), Error> {
 }
 ```
 
+<!-- output: stderr_handler -->
+```text
+ocx 0.7.0
+```
+
 The handler runs once for each `ocx` process that exits after it wrote to
 stderr, whatever the exit code.
 It runs on the calling thread, before the call returns.
@@ -123,9 +135,9 @@ use ocx_sdk::Error;
 use ocx_sdk::retry::{self, RetryPolicy};
 use ocx_sdk::types::ErrorDocument;
 
-fn transient(command: &str) -> Error {
+fn main() -> Result<(), serde_json::Error> {
     let document: ErrorDocument = serde_json::from_value(serde_json::json!({
-        "command": command,
+        "command": "package pull",
         "exit_code": 75,
         "error": {
             "kind": "temp_fail",
@@ -133,12 +145,13 @@ fn transient(command: &str) -> Error {
             "retryable": true,
             "context": {},
         },
-    }))
-    .expect("an error document");
-    Error::Ocx(Box::new(document))
-}
+    }))?;
+    let transient = |command: &str| {
+        let mut document = document.clone();
+        document.command = command.to_owned();
+        Error::Ocx(Box::new(document))
+    };
 
-fn main() {
     let policy = RetryPolicy::default()
         .with_attempts(4)
         .with_initial_delay(Duration::from_millis(1))
@@ -159,7 +172,15 @@ fn main() {
     println!("default: {}", policy.should_retry(&push));
     let mutating = policy.clone().with_mutating(true);
     println!("mutating: {}", mutating.should_retry(&push));
+    Ok(())
 }
+```
+
+<!-- output: retry_transient -->
+```text
+Ok("pulled") after 3 calls
+default: false
+mutating: true
 ```
 
 The example builds its failures from error documents, as a test of your own
@@ -208,6 +229,12 @@ fn main() -> Result<(), Error> {
     }
     Ok(())
 }
+```
+
+<!-- output: retry_permanent -->
+```text
+calls: 1
+retryable: false
 ```
 
 ## Tune the policy {#policy}

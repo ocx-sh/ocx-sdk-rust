@@ -15,7 +15,7 @@ tasks:
       - "{{.PYTHON}} {{.CHECKS}}/page_type.py --root docs"
       - "{{.PYTHON}} {{.CHECKS}}/landing_check.py --root docs"
       # DOC-EX-01 and DOC-EX-02: fence keys and test keys, both ways (the wrapper admits .rs files).
-      - "{{.PYTHON}} scripts/doc_examples_rs.py --root docs --tests tests/docs"
+      - "{{.PYTHON}} scripts/doc_examples_rs.py --root docs --tests examples"
       # DOC-NAV-01 to DOC-NAV-06: navigation depth (exits 0 with no generator config).
       - "{{.PYTHON}} {{.CHECKS}}/nav_depth.py --root docs"
       # DOC-NAV-07: explicit anchors on cross-file link targets.
@@ -25,9 +25,9 @@ tasks:
       - task: build
       - ocx exec -g docs -- pnpm --dir site check
   examples:
-    desc: Bind every rust-run fence to a tests/docs module and run the modules
+    desc: Bind every rust-run fence to its examples/ program and run the programs that need no ocx
     cmds:
-      - "{{.PYTHON}} scripts/doc_examples_rs.py --root docs --tests tests/docs"
+      - "{{.PYTHON}} scripts/doc_examples_rs.py --root docs --tests examples"
       - task: :test:docs
   build:
     desc: Build the site into site/dist with base /integrations/rust/

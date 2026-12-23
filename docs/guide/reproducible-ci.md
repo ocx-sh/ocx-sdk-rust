@@ -52,12 +52,23 @@ fn check_lock(project: &Path) -> Result<(), Box<dyn std::error::Error>> {
     ocx.lock(&LockArgs::new().with_check(true))?;
     Ok(())
 }
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    check_lock(Path::new("."))?;
+    println!("ocx.lock is current");
+    Ok(())
+}
+```
+
+<!-- output: ci_lock -->
+```text
+ocx.lock is current
 ```
 
 The function needs the `bootstrap` feature.
 It takes the project directory, finds exactly `bootstrap::TESTED_OCX`, and
 returns an error when the lock is missing or stale.
-Return that error from `main` and the job fails.
+`main` returns that error, so the program exits with 1 and the job fails.
 
 `with_frozen(true)` keeps tag resolution on the local index.
 `with_offline(true)` stops all network access.

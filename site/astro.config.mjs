@@ -27,9 +27,14 @@ export default defineConfig({
         {
           label: 'Guides',
           items: [
+            'guide/run-a-tool',
+            'guide/arguments',
+            'guide/projects',
+            'guide/publish',
             'guide/session-config',
             'guide/errors-and-retry',
             'guide/reproducible-ci',
+            'guide/upgrade',
             {
               label: 'Troubleshooting',
               items: [

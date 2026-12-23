@@ -29,7 +29,7 @@ import sdkgen_check  # noqa: E402
 ROOT = sdkgen_check.ROOT
 BASE = ROOT / "tests" / "fixtures" / "contract"
 SEMVER = ROOT / "target" / "tools" / install_tool.binary_name("cargo-semver-checks")
-CRATE_ENTRIES = ("Cargo.toml", "Cargo.lock", "README.md", "LICENSE", "src")
+CRATE_ENTRIES = ("Cargo.toml", "Cargo.lock", "README.md", "LICENSE", "src", "examples")
 LINT = re.compile(r"^--- failure (\w+):", re.M)
 ADDED_FIELD = re.compile(r"^\s+field (\w+\.\w+) in ", re.M)
 

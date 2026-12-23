@@ -12,7 +12,7 @@ readme = "README.md"
 keywords = ["ocx", "sdk", "oci", "package-manager"]
 categories = ["api-bindings", "command-line-interface"]
 # Anchored: an unanchored `LICENSE` or `README.md` also matches the copies in every subdirectory, vendored ones included.
-include = ["/src/**", "/README.md", "/LICENSE", "/Cargo.toml"]
+include = ["/src/**", "/examples/**", "/README.md", "/LICENSE", "/Cargo.toml"]
 
 [features]
 default = []
@@ -47,6 +47,19 @@ rustls = { version = "0.23", default-features = false, features = ["aws-lc-rs", 
 # Test CA and leaf certificates, generated per test process; the same crypto backend as `rustls` above.
 rcgen = { version = "0.14", default-features = false, features = ["crypto", "pem", "aws_lc_rs"] }
 
+[[example]]
+name = "bootstrap_discover"
+required-features = ["bootstrap"]
+
+[[example]]
+name = "ci_lock"
+required-features = ["bootstrap"]
+
+[[example]]
+name = "quickstart"
+# With dev-dependencies present, cargo scrapes no example unless one asks for it.
+doc-scrape-examples = true
+
 [package.metadata.ocx-sdk]
 # S0: the generator package `src/generated/` was produced from: the ocx.toml `sdkgen` tag and the
 # digest of its image index, which holds every platform ocx.lock lists.
@@ -60,6 +73,8 @@ ignored-paths = ["src/generated/*.rs"]
 
 [package.metadata.docs.rs]
 all-features = true
+# Shows the calls in `examples/` on the page of each method they use.
+cargo-args = ["-Zunstable-options", "-Zrustdoc-scrape-examples"]
 
 [workspace]
 

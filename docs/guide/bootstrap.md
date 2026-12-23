@@ -40,6 +40,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
+<!-- output: bootstrap_discover -->
+```text
+ocx 0.7.0 from Path at /usr/local/bin/ocx
+0.7.0
+```
+
 `discover` tries three places in order:
 
 1. The path in `OCX_BINARY_PIN`.
