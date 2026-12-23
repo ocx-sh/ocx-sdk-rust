@@ -53,6 +53,8 @@ impl Shim {
             .var(env::OCX_HOME, &self.home)
             .var(env::OCX_INSECURE_REGISTRIES, registry())
             .apply(Ocx::new(&self.path).expect("the shim exists"))
+            // The login test stores credentials: keep them out of the caller's `~/.docker/config.json`.
+            .with_env("DOCKER_CONFIG", &self.home)
     }
 
     fn log(&self) -> String {
