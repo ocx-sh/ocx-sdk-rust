@@ -1888,6 +1888,78 @@ mod cache_install {
         assert!(matches!(cache.move_aside(&entry, &hooks), Err(Error::Cache { .. })));
     }
 
+    /// A caller that starts the old binary finds nothing at its path between the two renames, so a slow delete must
+    /// not run there.
+    #[test]
+    fn a_forced_install_deletes_the_old_entry_only_after_the_new_one_is_in_place() {
+        let dir = TempDir::new().unwrap();
+        let cache = cache_at(dir.path());
+        let entry = install(&cache, &request("0.7.0", false), "0.7.0").unwrap().entry;
+        let trash = || {
+            let mut left = names(&versions(dir.path()));
+            left.retain(|name| name.starts_with(".trash-"));
+            left.len()
+        };
+        let at_place = Cell::new(None);
+        let rename = |from: &Path, to: &Path| {
+            if to == entry {
+                at_place.set(Some(trash()));
+            }
+            real_rename(from, to)
+        };
+        let hooks = Hooks {
+            spawn: &handshake,
+            rename: &rename,
+        };
+        cache.install(&request("0.7.0", true), shim("0.7.0"), &hooks).unwrap();
+        assert_eq!(at_place.get(), Some(1), "the old entry waits beside the new one");
+        assert_eq!(trash(), 0, "and is deleted afterwards");
+    }
+
+    /// Another forcing installer renames the entry aside first and places its own before this call looks again.
+    #[test]
+    fn a_forced_install_that_finds_its_target_already_moved_adopts_the_new_entry() {
+        let dir = TempDir::new().unwrap();
+        let cache = cache_at(dir.path());
+        let entry = install(&cache, &request("0.7.0", false), "0.7.0").unwrap().entry;
+        let rename = |from: &Path, to: &Path| {
+            if from == entry {
+                return Err(io::Error::from(io::ErrorKind::NotFound));
+            }
+            real_rename(from, to)
+        };
+        let hooks = Hooks {
+            spawn: &handshake,
+            rename: &rename,
+        };
+        let installed = cache.install(&request("0.7.0", true), shim("0.7.0"), &hooks).unwrap();
+        assert!(installed.reused);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_directory_another_process_holds_for_a_moment_is_still_deleted() {
+        use std::os::windows::fs::OpenOptionsExt as _;
+        let dir = TempDir::new().unwrap();
+        let trash = dir.path().join(".trash-held");
+        std::fs::create_dir(&trash).unwrap();
+        let binary = trash.join(exe_name());
+        std::fs::write(&binary, "x").unwrap();
+        // No sharing at all, as for a scanner or a process that is only just stopping.
+        let held = std::fs::OpenOptions::new()
+            .read(true)
+            .share_mode(0)
+            .open(&binary)
+            .unwrap();
+        let release = std::thread::spawn(move || {
+            std::thread::park_timeout(std::time::Duration::from_millis(150));
+            drop(held);
+        });
+        super::cache::discard(&trash);
+        assert!(!trash.exists());
+        release.join().unwrap();
+    }
+
     /// An installed entry (version 0.7.0) and a finished staging directory (version 0.7.1) beside it.
     fn entry_and_staging(root: &Path) -> (Cache, PathBuf, PathBuf) {
         let cache = cache_at(root);

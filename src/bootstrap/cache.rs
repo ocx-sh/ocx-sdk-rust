@@ -20,7 +20,7 @@ use crate::bootstrap::{Error, Options};
 /// How often a spawn failing with `ETXTBSY` is retried, and the pause between tries.
 const BUSY_RETRIES: u32 = 5;
 const BUSY_PAUSE: Duration = Duration::from_millis(50);
-/// How often a rename failing with access denied or a sharing violation is retried, and the pause between tries.
+/// How often a rename or, on Windows, a delete that another process blocks is retried, and the pause between tries.
 const DENIED_RETRIES: u32 = 5;
 const DENIED_PAUSE: Duration = Duration::from_millis(100);
 /// A `.tmp-` or `.trash-` directory this old belongs to a run that died.
@@ -364,7 +364,12 @@ impl Cache {
             self.move_aside(&entry, hooks)?;
         }
         let staging = trusted.versions.join(format!(".tmp-{}", token()));
-        let result = self.stage_and_place(&trusted, &staging, &entry, request, write, hooks);
+        let mut old = None;
+        let result = self.stage_and_place(&trusted, &staging, &entry, request, write, hooks, &mut old);
+        // Not before the new entry is in place: a slow delete there leaves callers without a binary at the path.
+        if let Some(old) = old {
+            discard(&old);
+        }
         // After a successful rename `staging` is gone, so this only cleans up after a failure or a lost race.
         let _ = std::fs::remove_dir_all(&staging);
         let reused = result?;
@@ -377,15 +382,23 @@ impl Cache {
         matches_source(entry) && smoke(&entry.join(executable()), hooks).is_ok()
     }
 
-    /// Renames `entry` to `.trash-<random>` beside its version directory, then deletes it best-effort. A delete
-    /// that fails, such as a running `ocx.exe`, is ignored: the rename already freed the name.
+    /// [`Cache::rename_aside`], then [`discard`].
     pub(in crate::bootstrap) fn move_aside(&self, entry: &Path, hooks: &Hooks<'_>) -> Result<(), Error> {
+        discard(&self.rename_aside(entry, hooks)?);
+        Ok(())
+    }
+
+    /// Renames `entry` to `.trash-<random>` beside its version directory and returns that path. An entry that is
+    /// already gone is no error.
+    fn rename_aside(&self, entry: &Path, hooks: &Hooks<'_>) -> Result<PathBuf, Error> {
         let versions = entry
             .ancestors()
             .nth(2)
             .map_or_else(|| self.versions_dir(), Path::to_path_buf);
         let trash = versions.join(format!(".trash-{}", token()));
+        // Not found means another installer moved it first; what is at the path now can already be its new entry.
         if let Err(error) = (hooks.rename)(entry, &trash)
+            && error.kind() != io::ErrorKind::NotFound
             && exists(entry)
         {
             return Err(Error::Cache {
@@ -393,11 +406,15 @@ impl Cache {
                 reason: format!("cannot move the unusable install aside: {error}"),
             });
         }
-        let _ = std::fs::remove_dir_all(&trash);
-        Ok(())
+        Ok(trash)
     }
 
     /// Stages into `staging`, then places it at `entry`. `Ok(true)` when a concurrent winner was adopted instead.
+    /// `old` receives the path a replaced entry was renamed to, also when placing the new one fails.
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "one call site; the arguments are the parts of one install"
+    )]
     fn stage_and_place(
         &self,
         trusted: &Trusted,
@@ -406,6 +423,7 @@ impl Cache {
         request: &Install<'_>,
         write: impl FnOnce(&Path) -> Result<(), Error>,
         hooks: &Hooks<'_>,
+        old: &mut Option<PathBuf>,
     ) -> Result<bool, Error> {
         create_private(staging).map_err(|source| io_error(staging, source))?;
         let binary = staging.join(executable());
@@ -423,15 +441,15 @@ impl Cache {
         if let Some(parent) = entry.parent() {
             create_private(parent).map_err(|source| io_error(parent, source))?;
         }
-        if request.force
-            && exists(entry)
-            && let Err(error) = self.move_aside(entry, hooks)
-        {
-            if !request.in_place_when_blocked {
-                return Err(error);
+        if request.force && exists(entry) {
+            match self.rename_aside(entry, hooks) {
+                Ok(trash) => *old = Some(trash),
+                Err(_) if request.in_place_when_blocked => {
+                    self.replace_in_place(staging, entry, hooks)?;
+                    return Ok(false);
+                }
+                Err(error) => return Err(error),
             }
-            self.replace_in_place(staging, entry, hooks)?;
-            return Ok(false);
         }
         self.place(trusted, staging, entry, hooks)
     }
@@ -544,6 +562,19 @@ fn sweep_trash_files(versions: &Path) {
                 }
             }
         }
+    }
+}
+
+/// Deletes a directory that was renamed aside. Windows refuses while a binary in it runs, and for a moment after it
+/// has stopped, so the delete is retried there. What still cannot be deleted stays for [`Cache::sweep_leftovers`].
+pub(in crate::bootstrap) fn discard(trash: &Path) {
+    let mut denied = 0;
+    while let Err(error) = std::fs::remove_dir_all(trash) {
+        if !cfg!(windows) || error.kind() == io::ErrorKind::NotFound || denied == DENIED_RETRIES {
+            return;
+        }
+        denied += 1;
+        pause(DENIED_PAUSE);
     }
 }
 

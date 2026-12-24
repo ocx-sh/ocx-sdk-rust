@@ -956,6 +956,25 @@ fn an_entry_replaced_by_another_installer_is_not_reported_as_incompatible() {
     found.into_ocx().handshake().unwrap();
 }
 
+/// The start fails with "not found" although the entry looks untouched when the failure is read. Another installer
+/// causes this on Windows, where a swapped directory has no identity to compare; a missing interpreter does it here.
+#[cfg(unix)]
+#[test]
+fn a_binary_that_was_missing_when_it_was_started_is_installed_again() {
+    let (server, _work) = release_server("0.7.0", None);
+    let cache = TempDir::new().unwrap();
+    let broken = std::cell::Cell::new(false);
+    let found = ensure_download(&forcing_options(&server, &cache), &|installed| {
+        if !broken.replace(true) {
+            std::fs::write(&installed.binary, "#!/nonexistent/interpreter\n").unwrap();
+            assert!(!installed.changed());
+        }
+    })
+    .unwrap();
+    assert_eq!(found.source(), Source::Download);
+    found.into_ocx().handshake().unwrap();
+}
+
 /// The binary the install placed is not run when the cache directory was swapped after the install.
 #[cfg(unix)]
 #[test]
