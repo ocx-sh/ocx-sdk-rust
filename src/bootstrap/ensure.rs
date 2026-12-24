@@ -130,7 +130,7 @@ pub(in crate::bootstrap) fn download_with(
         after_install(&installed);
         installed.trusted.recheck()?;
         match accept(options, &installed.binary, &row.version) {
-            Err(Error::Incompatible { reason, .. }) if installed.changed() => {
+            Err(Error::Incompatible { reason, source, .. }) if installed.changed() || was_missing(source.as_ref()) => {
                 force = false;
                 last_handshake = reason;
             }
@@ -155,6 +155,13 @@ pub(in crate::bootstrap) fn download_with(
              If it keeps happening, another process is rewriting the entry"
         ),
     })
+}
+
+/// Whether the binary was not at its path when it was started. It ran before it was placed, so another installer was
+/// replacing it. [`Installed::changed`] misses that on Windows once the replacement is complete, because a directory
+/// has no identity there.
+fn was_missing(source: Option<&crate::Error>) -> bool {
+    matches!(source, Some(crate::Error::Spawn(error)) if error.kind() == std::io::ErrorKind::NotFound)
 }
 
 /// Gives the child the bundle bootstrap trusted, unless the caller's snapshot already names `OCX_EXTRA_CA_CERTS`.
